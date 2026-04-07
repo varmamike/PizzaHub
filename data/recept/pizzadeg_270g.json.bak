@@ -1,0 +1,39 @@
+{
+  "name": "Pizzadeg 270g",
+  "type": "base",
+  "category": "base",
+  "yield_unit": "g",
+  "yield_amount": 270,
+  "ingredients": [
+    {
+      "name": "Pizzadeg 270g",
+      "amount": 1,
+      "unit": "st"
+    },
+    {
+      "name": "Vetemjöl",
+      "amount": 160.5,
+      "unit": "g"
+    },
+    {
+      "name": "Vatten",
+      "amount": 104.0,
+      "unit": "g"
+    },
+    {
+      "name": "Salt",
+      "amount": 2.84,
+      "unit": "g"
+    },
+    {
+      "name": "Jäst",
+      "amount": 0.52,
+      "unit": "g"
+    },
+    {
+      "name": "Olivolja",
+      "amount": 2.2,
+      "unit": "g"
+    }
+  ]
+}

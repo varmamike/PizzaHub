@@ -1,0 +1,41 @@
+{
+  "namn": "Pizza Margherita",
+  "ingredienser": [
+    {
+      "namn": "pizzadeg",
+      "mängd": "1",
+      "enhet": "st"
+    },
+    {
+      "namn": "tomatsås",
+      "mängd": "150",
+      "enhet": "ml"
+    },
+    {
+      "namn": "mozzarella",
+      "mängd": "200",
+      "enhet": "g"
+    },
+    {
+      "namn": "basilika",
+      "mängd": "10",
+      "enhet": "blad"
+    },
+    {
+      "namn": "olivolja",
+      "mängd": "2",
+      "enhet": "msk"
+    }
+  ],
+  "instruktioner": [
+    "Förvärm ugnen till 250°C",
+    "Kavla ut pizzadegen på en mjölad yta",
+    "Bred ut tomatsåsen jämnt över degen",
+    "Fördela mozzarellan över pizzan",
+    "Grädda i 10-12 minuter tills kanterna är gyllene",
+    "Garnera med färsk basilika och olivolja innan servering"
+  ],
+  "type": "pizza",
+  "category": "pizza",
+  "name": "Pizza Margherita"
+}

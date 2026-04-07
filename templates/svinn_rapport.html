@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <title>Svinnrapport – Varma Pizza Hub</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{{ 'tablet-mode' if tablet_mode else '' }}">
+  <div class="container">
+  <a class="mode-toggle" href="?tablet={{ '0' if tablet_mode else '1' }}">
+    {{ 'Stäng kökläge' if tablet_mode else 'Slå på kökläge' }}
+  </a>
+  <h1>Svinnrapport</h1>
+  <p><b>Total svinnkostnad:</b> {{ total }} kr</p>
+
+  <h2>Topp produkter (kr)</h2>
+  <table border="1" cellpadding="6">
+    <tr><th>Produkt</th><th>Kr</th></tr>
+    {% for k,v in top_items %}
+      <tr><td>{{ k }}</td><td style="text-align:right">{{ v }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>Topp orsaker (kr)</h2>
+  <table border="1" cellpadding="6">
+    <tr><th>Orsak</th><th>Kr</th></tr>
+    {% for k,v in top_reasons %}
+      <tr><td>{{ k }}</td><td style="text-align:right">{{ v }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>Senaste dagar (kr)</h2>
+  <table border="1" cellpadding="6">
+    <tr><th>Datum</th><th>Kr</th></tr>
+    {% for k,v in top_days %}
+      <tr><td>{{ k }}</td><td style="text-align:right">{{ v }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <p><a href="/svinn">Tillbaka till svinn</a></p>
+  <p><a href="/">Tillbaka till dashboard</a></p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,76 @@
+# --- Name mapping + unit conversion for Varma Pizza Hub ---
+
+import re
+
+# Map “human recipe names” -> prices.csv ingredient keys
+NAME_MAP = {
+    # core
+    "vetemjol": "vetemjol_kg",
+    "vetemjöl": "vetemjol_kg",
+    "mjöl": "vetemjol_kg",
+    "vatten": "vatten_l",
+    "salt": "salt_kg",
+    "jäst": "jast_g",
+    "jast": "jast_g",
+    "olivolja": "olivolja_l",
+    "olivolja extra virgin": "olivolja_l",
+    "tomatkross": "tomatkross_kg",
+    "krossade tomater": "tomatkross_kg",
+    "mozzarella": "mozzarella_kg",
+
+    # from our recipes (exact strings we used)
+    "pizzadeg (kalljäsning)": None,  # handled as a recipe/base if you later want
+    "tomatsås bas": None,            # handled as a recipe/base if you later want
+}
+
+def _norm(s: str) -> str:
+    s = (s or "").strip().lower()
+    # crude Swedish normalization
+    s = s.replace("å", "a").replace("ä", "a").replace("ö", "o")
+    s = re.sub(r"\s+", " ", s)
+    return s
+
+def map_ingredient_name(human_name: str):
+    """
+    Returns prices.csv key or None if the ingredient should be handled as a sub-recipe/base.
+    """
+    key = NAME_MAP.get(_norm(human_name))
+    if key is not None:
+        return key
+
+    # try partial matches
+    n = _norm(human_name)
+    for k, v in NAME_MAP.items():
+        if k and k in n:
+            return v
+
+    return None
+
+def convert_amount_to_price_unit(amount: float, unit: str, price_unit: str) -> float:
+    """
+    Convert recipe amount from unit -> unit used in prices.csv row.
+    Supported: g<->kg, ml<->l, st remains st.
+    """
+    u = _norm(unit)
+    pu = _norm(price_unit)
+
+    # grams -> kg
+    if u == "g" and pu == "kg":
+        return amount / 1000.0
+    # kg -> g
+    if u == "kg" and pu == "g":
+        return amount * 1000.0
+
+    # ml -> l
+    if u == "ml" and pu == "l":
+        return amount / 1000.0
+    # l -> ml
+    if u == "l" and pu == "ml":
+        return amount * 1000.0
+
+    # already same
+    if u == pu:
+        return amount
+
+    # if unknown conversion, return as-is (better than crashing)
+    return amount

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Passlista – Egenkontroll</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#f6f8f7;color:#111}
+    header{background:#217A4A;color:#fff;padding:16px 18px}
+    h1{margin:0;font-size:20px}
+    .wrap{max-width:900px;margin:0 auto;padding:16px}
+    .card{background:#fff;border:1px solid #e6ece8;border-radius:12px;padding:14px;margin:12px 0}
+    input,button{font-size:18px}
+    input{width:100%;padding:12px;border:1px solid #cfd8d3;border-radius:10px;box-sizing:border-box}
+    .btn{background:#217A4A;border:none;color:#fff;padding:12px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+    .btn-danger{background:#dc3545}
+    .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef6f1;margin-right:8px;margin-bottom:8px}
+    a{color:#217A4A;font-weight:700;text-decoration:none}
+    .flash{border-radius:10px;padding:10px 12px;margin:10px 0}
+    .flash.success{background:#e9f7ef;border:1px solid #bfe6cd}
+    .flash.error{background:#fff0f0;border:1px solid #f3b3b3}
+  </style>
+</head>
+<body>
+<header>
+  <h1>⚙️ Passlista – Egenkontroll</h1>
+</header>
+
+<div class="wrap">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for cat, msg in messages %}
+        <div class="flash {{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="card">
+    <div><a href="/egenkontroll/rapport">⬅️ Till rapport</a></div>
+  </div>
+
+  <div class="card">
+    <strong>Aktiva pass</strong>
+    <div style="margin-top:10px">
+      {% for p in passes %}
+        <div class="row" style="margin-bottom:10px">
+          <span class="pill">{{ p }}</span>
+          <form method="post" style="margin:0">
+            <input type="hidden" name="action" value="remove">
+            <input type="hidden" name="name" value="{{ p }}">
+            <button class="btn btn-danger" type="submit">Ta bort</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <strong>Lägg till pass</strong>
+    <form method="post" style="margin-top:10px">
+      <input type="hidden" name="action" value="add">
+      <div class="row">
+        <div style="flex:1;min-width:240px">
+          <input name="name" placeholder="t.ex. Helg / Extra / Kväll" required>
+        </div>
+        <button class="btn" type="submit">Lägg till</button>
+      </div>
+    </form>
+  </div>
+</div>
+</body>
+</html>

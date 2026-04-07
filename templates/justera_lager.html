@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Justera pizzalager</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        label, select, input { display: block; margin: 10px 0; }
+        button { padding: 8px 12px; }
+    </style>
+</head>
+<body>
+    <h1>Justera pizzalager</h1>
+    <form method="POST" action="/justera_lager">
+        <label for="pizza">Välj pizza:</label>
+        <select name="pizza" id="pizza">
+            <option value="Margarita">Margarita</option>
+            <option value="Hot Potato">Hot Potato</option>
+            <option value="Beetroot & Leek">Beetroot & Leek</option>
+            <option value="Carrot & Onion">Carrot & Onion</option>
+        </select>
+
+        <label for="antal">Antal:</label>
+        <input type="number" name="antal" value="1" min="1" required>
+
+        <label for="atgard">Åtgärd:</label>
+        <select name="atgard">
+            <option value="leverera">Leverera</option>
+            <option value="kassera">Kassera</option>
+            <option value="sekunda">Flytta till sekunda</option>
+        </select>
+
+        <button type="submit">Utför</button>
+    </form>
+
+    <div style="margin-top: 20px;">
+        <a href="/lager">← Tillbaka till lager</a>
+    </div>
+</body>
+</html>

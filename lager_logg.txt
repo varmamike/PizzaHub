@@ -1,0 +1,21 @@
+[2025-07-17 12:33:00] Händelse: Produktion, Pizza: Margarita, Antal: 2
+[2025-07-17 12:33:36] Händelse: Produktion, Pizza: Margarita, Antal: 3
+[2025-07-17 12:33:51] Händelse: Lagerjustering - leverera, Pizza: Margarita, Antal: 5
+[2025-07-17 12:33:51] Händelse: Lagerjustering - flytt till sekunda, Pizza: Hot Potato, Antal: 3
+[2025-07-17 12:33:58] Händelse: Produktion, Pizza: Margarita, Antal: 5
+[2025-07-17 12:33:58] Händelse: Lagerjustering - leverera, Pizza: Hot Potato, Antal: 3
+[2025-07-17 12:33:58] Händelse: Lagerjustering - flytt till sekunda, Pizza: Beetroot & Leek, Antal: 2
+[2025-07-17 12:35:47] Händelse: Produktion, Pizza: Margarita, Antal: 5
+[2025-07-17 12:35:47] Händelse: Lagerjustering - leverera, Pizza: Hot Potato, Antal: 3
+[2025-08-13 15:09:28] Händelse: Råvaror dragna vid kalkyl: Vetemjöl, Tomatsås, Ost
+[2025-08-13 15:10:49] Händelse: Råvaror dragna vid kalkyl: Vetemjöl, Tomatsås, Ost
+[2025-08-13 15:12:13] Händelse: Råvaror dragna vid kalkyl: Vetemjöl, Vatten, Salt, Olivolja, Jäst, Tomatsås, Mozzarella, Basilika
+[2025-08-13 15:14:28] Händelse: Råvaror dragna vid kalkyl: Pizzadeg, Tomatsås, Mozzarella, Rödlök, Potatis, Kale, Chiliolja
+[2025-08-13 15:14:51] Händelse: Råvaror dragna vid kalkyl: Pizzadeg, Tomatsås, Mozzarella, Morötter, Lök, Paprika
+[2025-08-13 15:16:42] Händelse: Råvaror dragna vid kalkyl: Pizzadeg, Tomatsås, Mozzarella, Rödlök, Potatis, Kale, Chiliolja
+[2025-08-13 15:20:26] Händelse: Råvaror dragna vid kalkyl: Pizzadeg, Tomatsås, Mozzarella, Rödbetor, Purjolök, Getost
+[2025-08-13 15:23:30] Händelse: Råvaror dragna vid kalkyl: Vetemjöl, Vatten, Salt, Olivolja, Jäst, Tomatsås, Mozzarella, Basilika
+[2025-08-13 15:24:53] Händelse: Råvaror dragna vid kalkyl: Pizzadeg, Tomatsås, Mozzarella, Rödbetor, Purjolök, Getost
+[2025-08-13 15:31:34] Händelse: Råvaror dragna vid kalkyl: Pizzadeg, Tomatsås, Mozzarella, Morötter, Lök, Paprika
+[2025-08-13 15:32:16] Händelse: Råvaror dragna vid kalkyl: Vetemjöl, Vatten, Salt, Olivolja, Jäst, Tomatsås, Mozzarella, Basilika
+[2025-08-13 15:33:02] Händelse: Råvaror dragna vid kalkyl: Pizzadeg, Tomatsås, Mozzarella, Rödlök, Potatis, Kale, Chiliolja

@@ -1,0 +1,33 @@
+{
+  "name": "Biodynamic Giardiniera",
+  "type": "pizza",
+  "category": "pizza",
+  "ingredients": [
+    {
+      "name": "Pizzadeg 270g",
+      "amount": 1,
+      "unit": "st"
+    },
+    {
+      "name": "tomatsas_kg",
+      "amount": 80,
+      "unit": "g"
+    },
+    {
+      "name": "mozzarella_kg",
+      "amount": 120,
+      "unit": "g"
+    },
+    {
+      "name": "giardiniera_kg",
+      "amount": 120,
+      "unit": "g"
+    },
+    {
+      "name": "olivolja_l",
+      "amount": 8,
+      "unit": "g"
+    }
+  ],
+  "price_profile": "biodynamic"
+}

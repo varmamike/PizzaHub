@@ -1,0 +1,19 @@
+{
+  "type": "pizza",
+  "category": "pizza",
+  "name": "Pizza bottnar med tomatsås",
+  "yields": 1,
+  "ingredients": [
+    {
+      "key": "pizzadeg_270g",
+      "qty": 1,
+      "unit": "st"
+    },
+    {
+      "key": "pizzasas_kg",
+      "qty": 50,
+      "unit": "g"
+    }
+  ],
+  "notes": "Basprodukt: endast deg + pizzasås."
+}

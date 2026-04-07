@@ -1,0 +1,587 @@
+cd ~/workspace
+
+# 1) Skapa blueprint (egen modul så vi slipper röra app.py mycket)
+cat > egenkontroll_blueprint.py <<'EOF'
+from flask import Blueprint, render_template, request, redirect, url_for, session, flash
+from datetime import datetime, date
+import os, json
+
+egenkontroll_bp = Blueprint("egenkontroll", __name__)
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_DIR = os.path.join(BASE_DIR, "data")
+PASSES_PATH = os.path.join(DATA_DIR, "passes.json")
+LOG_PATH = os.path.join(DATA_DIR, "egenkontroll_log.jsonl")
+
+def _ensure_data_dir():
+    os.makedirs(DATA_DIR, exist_ok=True)
+
+def _read_json(path, default):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return default
+    except json.JSONDecodeError:
+        return default
+
+def _write_json(path, obj):
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, path)
+
+def _append_jsonl(path, obj):
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(json.dumps(obj, ensure_ascii=False) + "\n")
+
+def _get_passes():
+    _ensure_data_dir()
+    passes = _read_json(PASSES_PATH, {"passes": ["Morgon", "Förmiddag", "Eftermiddag", "Kväll"]})
+    if not isinstance(passes, dict) or "passes" not in passes or not isinstance(passes["passes"], list):
+        passes = {"passes": ["Morgon", "Förmiddag", "Eftermiddag", "Kväll"]}
+    passes["passes"] = [p.strip() for p in passes["passes"] if str(p).strip()]
+    if not passes["passes"]:
+        passes["passes"] = ["Morgon", "Förmiddag", "Eftermiddag", "Kväll"]
+    return passes["passes"]
+
+def _load_logs():
+    _ensure_data_dir()
+    rows = []
+    if not os.path.exists(LOG_PATH):
+        return rows
+    with open(LOG_PATH, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue
+    return rows
+
+def _today_str():
+    return date.today().isoformat()
+
+def _is_admin():
+    return session.get("role") == "admin"
+
+def _require_admin():
+    if not _is_admin():
+        flash("Endast ledning (du/Daniel) har tillgång till detta.", "error")
+        return False
+    return True
+
+@egenkontroll_bp.route("/kitchen", methods=["GET"])
+def kitchen_home():
+    # Gemensam kökinloggning = alltid "kitchen"-läge.
+    session["role"] = "kitchen"
+    return redirect(url_for("egenkontroll.egenkontroll_form"))
+
+@egenkontroll_bp.route("/ledning", methods=["GET", "POST"])
+def admin_login():
+    # Enkel ledningsåtkomst med PIN (valfritt). Om ingen PIN är satt -> släpp igenom.
+    required_pin = os.environ.get("ADMIN_PIN", "").strip()
+    if request.method == "POST":
+        pin = (request.form.get("pin") or "").strip()
+        if not required_pin or pin == required_pin:
+            session["role"] = "admin"
+            return redirect(url_for("egenkontroll.egenkontroll_report"))
+        flash("Fel PIN.", "error")
+    return render_template("admin_login.html", required_pin=bool(required_pin))
+
+@egenkontroll_bp.route("/egenkontroll", methods=["GET"])
+def egenkontroll_form():
+    # Kök-vy (iPad). Ledning kan också nå den.
+    passes = _get_passes()
+    logs = _load_logs()
+    today = _today_str()
+
+    # vilka pass är redan ifyllda idag?
+    done = set()
+    for r in logs:
+        if r.get("date") == today:
+            done.add(r.get("pass"))
+
+    return render_template(
+        "egenkontroll.html",
+        today=today,
+        passes=passes,
+        done=sorted(done)
+    )
+
+@egenkontroll_bp.route("/egenkontroll/submit", methods=["POST"])
+def egenkontroll_submit():
+    passes = _get_passes()
+    today = _today_str()
+
+    pass_name = (request.form.get("pass_name") or "").strip()
+    signer = (request.form.get("signer") or "").strip()
+    comment = (request.form.get("comment") or "").strip()
+
+    # temp (både siffra + ok/avvikelse)
+    kyl_ok = (request.form.get("kyl_ok") or "ok").strip()
+    frys_ok = (request.form.get("frys_ok") or "ok").strip()
+    kyl_temp = (request.form.get("kyl_temp") or "").strip()
+    frys_temp = (request.form.get("frys_temp") or "").strip()
+
+    stad_ok = (request.form.get("stad_ok") or "ja").strip()
+    hygien_ok = (request.form.get("hygien_ok") or "ja").strip()
+
+    if pass_name not in passes:
+        flash("Välj ett giltigt pass.", "error")
+        return redirect(url_for("egenkontroll.egenkontroll_form"))
+
+    if not signer:
+        flash("Välj/ange namn för signering.", "error")
+        return redirect(url_for("egenkontroll.egenkontroll_form"))
+
+    # blockera dublett (samma datum + samma pass)
+    logs = _load_logs()
+    for r in logs:
+        if r.get("date") == today and r.get("pass") == pass_name:
+            flash(f"Passet '{pass_name}' är redan ifyllt idag och kan inte skrivas över.", "error")
+            return redirect(url_for("egenkontroll.egenkontroll_form"))
+
+    payload = {
+        "ts": datetime.utcnow().isoformat(timespec="seconds") + "Z",
+        "date": today,
+        "pass": pass_name,
+        "signer": signer,
+        "kyl_ok": kyl_ok,
+        "frys_ok": frys_ok,
+        "kyl_temp": kyl_temp,
+        "frys_temp": frys_temp,
+        "stad_ok": stad_ok,
+        "hygien_ok": hygien_ok,
+        "comment": comment
+    }
+    _append_jsonl(LOG_PATH, payload)
+    flash("Egenkontroll sparad och signerad.", "success")
+    return redirect(url_for("egenkontroll.egenkontroll_form"))
+
+@egenkontroll_bp.route("/egenkontroll/rapport", methods=["GET"])
+def egenkontroll_report():
+    if not _require_admin():
+        return redirect(url_for("egenkontroll.egenkontroll_form"))
+
+    passes = _get_passes()
+    logs = _load_logs()
+
+    # gruppera per datum
+    by_date = {}
+    for r in logs:
+        d = r.get("date")
+        if not d:
+            continue
+        by_date.setdefault(d, []).append(r)
+
+    # sortera datum fallande
+    dates = sorted(by_date.keys(), reverse=True)
+
+    # beräkna "klar" per dag: alla pass finns
+    summary = []
+    for d in dates:
+        done = set([x.get("pass") for x in by_date[d] if x.get("pass")])
+        missing = [p for p in passes if p not in done]
+        summary.append({
+            "date": d,
+            "done": sorted(done),
+            "missing": missing,
+            "is_complete": (len(missing) == 0),
+            "rows": sorted(by_date[d], key=lambda x: x.get("pass") or "")
+        })
+
+    return render_template("egenkontroll_rapport.html", passes=passes, summary=summary)
+
+@egenkontroll_bp.route("/egenkontroll/passes", methods=["GET", "POST"])
+def egenkontroll_passes():
+    if not _require_admin():
+        return redirect(url_for("egenkontroll.egenkontroll_form"))
+
+    passes = _get_passes()
+
+    if request.method == "POST":
+        action = (request.form.get("action") or "").strip()
+        name = (request.form.get("name") or "").strip()
+
+        if action == "add" and name:
+            if name not in passes:
+                passes.append(name)
+        elif action == "remove" and name:
+            passes = [p for p in passes if p != name]
+
+        _ensure_data_dir()
+        _write_json(PASSES_PATH, {"passes": passes})
+        flash("Passlistan uppdaterad.", "success")
+        return redirect(url_for("egenkontroll.egenkontroll_passes"))
+
+    return render_template("passes_admin.html", passes=passes)
+EOF
+
+# 2) Mallar (iPad-vänligt, stora knappar)
+mkdir -p templates data
+
+cat > templates/egenkontroll.html <<'EOF'
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Egenkontroll (pass) – PizzaHub</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#f6f8f7;color:#111}
+    header{background:#217A4A;color:#fff;padding:16px 18px}
+    h1{margin:0;font-size:20px}
+    .wrap{max-width:900px;margin:0 auto;padding:16px}
+    .card{background:#fff;border:1px solid #e6ece8;border-radius:12px;padding:14px;margin:12px 0}
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    label{font-weight:600}
+    input,select,textarea,button{font-size:18px}
+    input,select,textarea{width:100%;padding:12px;border:1px solid #cfd8d3;border-radius:10px}
+    textarea{min-height:90px}
+    .col{flex:1;min-width:220px}
+    .btn{background:#217A4A;border:none;color:#fff;padding:14px 16px;border-radius:12px;font-weight:700;width:100%}
+    .btn:active{transform:scale(0.99)}
+    .muted{color:#4b5563}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef6f1;margin-right:8px;margin-bottom:8px}
+    .ok{background:#e9f7ef}
+    .bad{background:#fff0f0}
+    .flash{border-radius:10px;padding:10px 12px;margin:10px 0}
+    .flash.success{background:#e9f7ef;border:1px solid #bfe6cd}
+    .flash.error{background:#fff0f0;border:1px solid #f3b3b3}
+  </style>
+</head>
+<body>
+<header>
+  <h1>🌡️ Egenkontroll per pass – {{ today }}</h1>
+  <div class="muted" style="color:#d7f3e3;margin-top:6px">Välj pass, fyll i, tryck “Klar & signera”. Sparas och kan inte ändras.</div>
+</header>
+
+<div class="wrap">
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for cat, msg in messages %}
+        <div class="flash {{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="card">
+    <div class="muted" style="margin-bottom:10px"><strong>Redan ifyllda pass idag:</strong></div>
+    {% if done %}
+      {% for p in done %}
+        <span class="pill ok">✔ {{ p }}</span>
+      {% endfor %}
+    {% else %}
+      <div class="muted">Inga ännu.</div>
+    {% endif %}
+  </div>
+
+  <form method="post" action="/egenkontroll/submit">
+    <div class="card">
+      <div class="row">
+        <div class="col">
+          <label>Pass</label>
+          <select name="pass_name" required>
+            {% for p in passes %}
+              <option value="{{ p }}">{{ p }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col">
+          <label>Namn (signering)</label>
+          <input name="signer" placeholder="Välj/skriv namn" required>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="col">
+          <label>Kyl – status</label>
+          <select name="kyl_ok">
+            <option value="ok">OK</option>
+            <option value="avvikelse">Avvikelse</option>
+          </select>
+        </div>
+        <div class="col">
+          <label>Kyl – temperatur (°C)</label>
+          <input name="kyl_temp" inputmode="decimal" placeholder="t.ex. 3.2">
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px">
+        <div class="col">
+          <label>Frys – status</label>
+          <select name="frys_ok">
+            <option value="ok">OK</option>
+            <option value="avvikelse">Avvikelse</option>
+          </select>
+        </div>
+        <div class="col">
+          <label>Frys – temperatur (°C)</label>
+          <input name="frys_temp" inputmode="decimal" placeholder="t.ex. -19.0">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="col">
+          <label>Städning</label>
+          <select name="stad_ok">
+            <option value="ja">Ja</option>
+            <option value="nej">Nej (avvikelse)</option>
+          </select>
+        </div>
+        <div class="col">
+          <label>Hygien</label>
+          <select name="hygien_ok">
+            <option value="ja">Ja</option>
+            <option value="nej">Nej (avvikelse)</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <label>Kommentar (valfritt)</label>
+        <textarea name="comment" placeholder="t.ex. avvikelse/åtgärd"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <button class="btn" type="submit">✔ Klar & signera</button>
+      <div class="muted" style="margin-top:10px">Tip: Ledning ser rapporter på <code>/ledning</code> (PIN kan sättas senare via ADMIN_PIN).</div>
+    </div>
+  </form>
+
+</div>
+</body>
+</html>
+EOF
+
+cat > templates/egenkontroll_rapport.html <<'EOF'
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Egenkontroll – Rapporter</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#f6f8f7;color:#111}
+    header{background:#217A4A;color:#fff;padding:16px 18px}
+    h1{margin:0;font-size:20px}
+    .wrap{max-width:1100px;margin:0 auto;padding:16px}
+    .card{background:#fff;border:1px solid #e6ece8;border-radius:12px;padding:14px;margin:12px 0}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef6f1;margin-right:8px;margin-bottom:8px}
+    .ok{background:#e9f7ef}
+    .bad{background:#fff0f0}
+    table{width:100%;border-collapse:collapse}
+    th,td{border-bottom:1px solid #eef2ef;padding:10px;vertical-align:top;text-align:left}
+    .muted{color:#4b5563}
+    a{color:#217A4A;font-weight:700;text-decoration:none}
+  </style>
+</head>
+<body>
+<header>
+  <h1>📊 Egenkontroll – Rapporter</h1>
+  <div class="muted" style="color:#d7f3e3;margin-top:6px">
+    Pass krävs: {% for p in passes %}<span class="pill">{{ p }}</span>{% endfor %}
+    • <a href="/egenkontroll/passes" style="color:#fff;text-decoration:underline">Ändra passlista</a>
+  </div>
+</header>
+
+<div class="wrap">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for cat, msg in messages %}
+        <div class="card">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% if not summary %}
+    <div class="card"><div class="muted">Inga egenkontroller loggade ännu.</div></div>
+  {% endif %}
+
+  {% for day in summary %}
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div>
+          <strong>{{ day.date }}</strong>
+          {% if day.is_complete %}
+            <span class="pill ok">✅ Dag klar</span>
+          {% else %}
+            <span class="pill bad">⚠️ Saknar: {{ day.missing|join(", ") }}</span>
+          {% endif %}
+        </div>
+        <div class="muted">Ifyllda: {{ day.done|join(", ") }}</div>
+      </div>
+
+      <div style="margin-top:10px;overflow:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Pass</th>
+              <th>Signerat av</th>
+              <th>Kyl</th>
+              <th>Frys</th>
+              <th>Städ / Hygien</th>
+              <th>Kommentar</th>
+              <th>Tid</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in day.rows %}
+              <tr>
+                <td><strong>{{ r.pass }}</strong></td>
+                <td>{{ r.signer }}</td>
+                <td>{{ r.kyl_ok }} {% if r.kyl_temp %} ({{ r.kyl_temp }}°C){% endif %}</td>
+                <td>{{ r.frys_ok }} {% if r.frys_temp %} ({{ r.frys_temp }}°C){% endif %}</td>
+                <td>{{ r.stad_ok }} / {{ r.hygien_ok }}</td>
+                <td>{{ r.comment }}</td>
+                <td class="muted">{{ r.ts }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+</body>
+</html>
+EOF
+
+cat > templates/passes_admin.html <<'EOF'
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Passlista – Egenkontroll</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#f6f8f7;color:#111}
+    header{background:#217A4A;color:#fff;padding:16px 18px}
+    h1{margin:0;font-size:20px}
+    .wrap{max-width:900px;margin:0 auto;padding:16px}
+    .card{background:#fff;border:1px solid #e6ece8;border-radius:12px;padding:14px;margin:12px 0}
+    input,button{font-size:18px}
+    input{width:100%;padding:12px;border:1px solid #cfd8d3;border-radius:10px}
+    .btn{background:#217A4A;border:none;color:#fff;padding:12px 14px;border-radius:10px;font-weight:700}
+    .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef6f1;margin-right:8px;margin-bottom:8px}
+    a{color:#217A4A;font-weight:700;text-decoration:none}
+  </style>
+</head>
+<body>
+<header>
+  <h1>⚙️ Passlista – Egenkontroll</h1>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <div><a href="/egenkontroll/rapport">⬅️ Till rapport</a></div>
+  </div>
+
+  <div class="card">
+    <strong>Aktiva pass</strong>
+    <div style="margin-top:10px">
+      {% for p in passes %}
+        <div class="row" style="margin-bottom:10px">
+          <span class="pill">{{ p }}</span>
+          <form method="post" style="margin:0">
+            <input type="hidden" name="action" value="remove">
+            <input type="hidden" name="name" value="{{ p }}">
+            <button class="btn" type="submit">Ta bort</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <strong>Lägg till pass</strong>
+    <form method="post" style="margin-top:10px">
+      <input type="hidden" name="action" value="add">
+      <div class="row">
+        <div style="flex:1;min-width:240px">
+          <input name="name" placeholder="t.ex. Helg / Extra / Kväll" required>
+        </div>
+        <button class="btn" type="submit">Lägg till</button>
+      </div>
+    </form>
+  </div>
+</div>
+</body>
+</html>
+EOF
+
+cat > templates/admin_login.html <<'EOF'
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledning – PizzaHub</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#f6f8f7;color:#111}
+    header{background:#217A4A;color:#fff;padding:16px 18px}
+    .wrap{max-width:600px;margin:0 auto;padding:16px}
+    .card{background:#fff;border:1px solid #e6ece8;border-radius:12px;padding:14px;margin:12px 0}
+    input,button{font-size:18px}
+    input{width:100%;padding:12px;border:1px solid #cfd8d3;border-radius:10px}
+    .btn{background:#217A4A;border:none;color:#fff;padding:12px 14px;border-radius:10px;font-weight:700;width:100%}
+    .muted{color:#4b5563}
+    .flash{border-radius:10px;padding:10px 12px;margin:10px 0;background:#fff0f0;border:1px solid #f3b3b3}
+  </style>
+</head>
+<body>
+<header>
+  <h2 style="margin:0">🔐 Ledning</h2>
+</header>
+<div class="wrap">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for cat, msg in messages %}
+        <div class="flash">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="card">
+    {% if required_pin %}
+      <div class="muted">Ange PIN för ledningsläge.</div>
+      <form method="post" style="margin-top:10px">
+        <input name="pin" placeholder="PIN">
+        <button class="btn" type="submit" style="margin-top:10px">Logga in</button>
+      </form>
+    {% else %}
+      <div class="muted">Ingen PIN är satt. Du släpps in direkt.</div>
+      <form method="post" style="margin-top:10px">
+        <button class="btn" type="submit">Öppna rapporter</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="muted">Kök/iPad-läge finns på <code>/kitchen</code></div>
+  </div>
+</div>
+</body>
+</html>
+EOF
+
+# 3) Passfil (skapas om den saknas)
+python - <<'PY'
+import os, json
+DATA_DIR="data"
+PASSES_PATH=os.path.join(DATA_DIR,"passes.json")
+os.makedirs(DATA_DIR, exist_ok=True)
+if not os.path.exists(PASSES_PATH):
+    with open(PASSES_PATH,"w",encoding="utf-8") as f:
+        json.dump({"passes":["Morgon","Förmiddag","Eftermiddag","Kväll"]}, f, ensure_ascii=False, indent=2)
+print("OK: egenkontroll_blueprint + templates + passes.json")
+PY

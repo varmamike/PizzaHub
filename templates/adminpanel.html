@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <title>Adminpanel - Varma Pizza Hub</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    .admin-container {
+      max-width: 1000px;
+      margin: 2rem auto;
+      padding: 2rem;
+    }
+    .admin-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+    .admin-card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .admin-card h3 {
+      color: #d44800;
+      margin-bottom: 1rem;
+    }
+    .admin-btn {
+      display: inline-block;
+      padding: 0.75rem 1.5rem;
+      background-color: #d44800;
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+      font-weight: bold;
+      margin: 0.5rem 0.5rem 0.5rem 0;
+      transition: background-color 0.3s ease;
+    }
+    .admin-btn:hover {
+      background-color: #b83d00;
+      text-decoration: none;
+    }
+    .admin-btn.secondary {
+      background-color: #666;
+    }
+    .admin-btn.secondary:hover {
+      background-color: #555;
+    }
+    .logout-section {
+      text-align: center;
+      margin-top: 2rem;
+      padding-top: 2rem;
+      border-top: 1px solid #eee;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-container">
+    <div class="admin-header">
+      <h1>🛠️ Adminpanel</h1>
+      <p>Systemadministration för Varma Pizza Hub</p>
+    </div>
+    
+    <div class="admin-grid">
+      <div class="admin-card">
+        <h3>📊 Systemöversikt</h3>
+        <p>Övervaka systemets status och prestanda</p>
+        <a href="/lager" class="admin-btn">Lagerstatus</a>
+        <a href="/logg" class="admin-btn">Systemlogg</a>
+      </div>
+      
+      <div class="admin-card">
+        <h3>💾 Datahantering</h3>
+        <p>Hantera systemdata och säkerhetskopior</p>
+        <a href="/inventory" class="admin-btn">Inventariedata</a>
+        <a href="#" class="admin-btn secondary">Backup</a>
+      </div>
+      
+      <div class="admin-card">
+        <h3>⚙️ Systemkonfiguration</h3>
+        <p>Konfigurera systeminställningar</p>
+        <a href="/prisjustering" class="admin-btn">Uppdatera priser</a>
+        <a href="#" class="admin-btn secondary">Inställningar</a>
+      </div>
+      
+      <div class="admin-card">
+        <h3>📈 Rapporter</h3>
+        <p>Generera och hantera systemrapporter</p>
+        <a href="/generera_rapport" class="admin-btn">Generera rapport</a>
+        <a href="/skicka_rapport" class="admin-btn">Skicka rapport</a>
+        <a href="/exportera_logg" class="admin-btn secondary">Exportera logg</a>
+      </div>
+      
+      <div class="admin-card">
+        <h3>🏷️ Etiketthantering</h3>
+        <p>Hantera etiketter och QR-koder</p>
+        <a href="/etikettark" class="admin-btn">Etikettark</a>
+        <a href="/skapa_etikett" class="admin-btn">Skapa etikett</a>
+      </div>
+      
+      <div class="admin-card">
+        <h3>🔧 Underhåll</h3>
+        <p>Systemunderhåll och felsökning</p>
+        <a href="#" class="admin-btn secondary">Rensa cache</a>
+        <a href="#" class="admin-btn secondary">Systeminfo</a>
+      </div>
+    </div>
+    
+    <div class="logout-section">
+      <a href="/dashboard" class="admin-btn secondary">← Tillbaka till Dashboard</a>
+    </div>
+  </div>
+</body>
+</html>

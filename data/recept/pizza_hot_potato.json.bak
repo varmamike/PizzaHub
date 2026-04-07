@@ -1,0 +1,47 @@
+{
+  "name": "Hot Potato",
+  "type": "pizza",
+  "category": "pizza",
+  "ingredients": [
+    {
+      "name": "Pizzadeg 270g",
+      "amount": 1,
+      "unit": "st"
+    },
+    {
+      "name": "Tomatsås bas",
+      "amount": 80,
+      "unit": "g"
+    },
+    {
+      "name": "Mozzarella",
+      "amount": 120,
+      "unit": "g"
+    },
+    {
+      "name": "Potatis (skivad)",
+      "amount": 140,
+      "unit": "g"
+    },
+    {
+      "name": "Rödlök (skivad)",
+      "amount": 40,
+      "unit": "g"
+    },
+    {
+      "name": "Chili",
+      "amount": 6,
+      "unit": "g"
+    },
+    {
+      "name": "Olivolja",
+      "amount": 10,
+      "unit": "g"
+    },
+    {
+      "name": "Salt",
+      "amount": 2,
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Lägg till ingrediens - Varma PizzaHub{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i data-feather="plus" class="me-2"></i>
+                    Lägg till ny ingrediens
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Ingrediensnamn *</label>
+                        <input type="text" class="form-control" id="name" name="name" required 
+                               placeholder="t.ex. Mozzarella, Tomatsås, Salami">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="unit" class="form-label">Enhet *</label>
+                        <select class="form-select" id="unit" name="unit" required>
+                            <option value="">Välj enhet</option>
+                            <option value="kg">Kilogram (kg)</option>
+                            <option value="g">Gram (g)</option>
+                            <option value="l">Liter (l)</option>
+                            <option value="ml">Milliliter (ml)</option>
+                            <option value="st">Styck (st)</option>
+                            <option value="paket">Paket</option>
+                            <option value="burk">Burk</option>
+                            <option value="flaska">Flaska</option>
+                        </select>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="stock" class="form-label">Aktuellt lagerantal *</label>
+                                <input type="number" class="form-control" id="stock" name="stock" 
+                                       min="0" value="0" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="min_stock" class="form-label">Minsta lagerantal *</label>
+                                <input type="number" class="form-control" id="min_stock" name="min_stock" 
+                                       min="0" value="10" required>
+                                <small class="form-text text-muted">Varning visas när lagret går under denna nivå</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                            <i data-feather="arrow-left" class="me-2"></i>
+                            Avbryt
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i data-feather="plus" class="me-2"></i>
+                            Lägg till ingrediens
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i data-feather="info" class="me-2"></i>
+                    Tips för lagerhantering
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <i data-feather="check-circle" class="text-success me-2"></i>
+                        Använd beskrivande namn för ingredienser
+                    </li>
+                    <li class="mb-2">
+                        <i data-feather="check-circle" class="text-success me-2"></i>
+                        Välj rätt enhet för varje ingrediens
+                    </li>
+                    <li class="mb-2">
+                        <i data-feather="check-circle" class="text-success me-2"></i>
+                        Sätt minsta lagerantal baserat på förbrukning
+                    </li>
+                    <li class="mb-0">
+                        <i data-feather="check-circle" class="text-success me-2"></i>
+                        Uppdatera lagerantal regelbundet
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

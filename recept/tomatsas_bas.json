@@ -1,0 +1,14 @@
+{
+  "namn": "Tomatsås – bas",
+  "ingredienser": [
+    {"namn": "Krossade tomater", "mängd": 5000, "enhet": "gram"},
+    {"namn": "Salt", "mängd": 50, "enhet": "gram"},
+    {"namn": "Olivolja", "mängd": 100, "enhet": "ml"},
+    {"namn": "Vitlök (färsk)", "mängd": 5, "enhet": "klyftor"}
+  ],
+  "instruktioner": [
+    "Lägg alla ingredienser i en mixer.",
+    "Mixa slätt.",
+    "Använd direkt eller kyl i behållare."
+  ]
+}

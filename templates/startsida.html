@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Varma Pizza Hub</title>
+  <style>
+    body { font-family: sans-serif; padding: 2em; background: #f4f4f4; }
+    h1 { color: #2a4d3f; }
+    form { background: white; padding: 20px; border-radius: 10px; }
+    input, button { font-size: 1.2em; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>🧮 Beräkna ingredienser</h1>
+  <form method="post">
+    <label>Antal pizzor:</label><br>
+    <input type="number" name="antal" required min="1"><br>
+    <button type="submit">Beräkna</button>
+  </form>
+  <div style="margin-top:20px;">
+    {{ resultat|safe }}
+  </div>
+</body>
+</html>

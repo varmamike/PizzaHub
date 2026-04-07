@@ -1,0 +1,43 @@
+{
+  "name": "Margarita",
+  "yields_pizzas": 10,
+  "ingredients": [
+    {
+      "key": "vetemjol_kg",
+      "qty": 1.0,
+      "unit": "kg"
+    },
+    {
+      "key": "vatten_l",
+      "qty": 0.6,
+      "unit": "l"
+    },
+    {
+      "key": "salt_kg",
+      "qty": 0.02,
+      "unit": "kg"
+    },
+    {
+      "key": "jast_g",
+      "qty": 10,
+      "unit": "g"
+    },
+    {
+      "key": "olivolja_l",
+      "qty": 0.05,
+      "unit": "l"
+    },
+    {
+      "key": "tomatkross_kg",
+      "qty": 0.8,
+      "unit": "kg"
+    },
+    {
+      "key": "mozzarella_kg",
+      "qty": 1.2,
+      "unit": "kg"
+    }
+  ],
+  "type": "pizza",
+  "category": "pizza"
+}

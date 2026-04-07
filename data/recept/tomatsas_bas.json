@@ -1,0 +1,18 @@
+{
+  "name": "Tomatsas Bas",
+  "type": "base",
+  "category": "base",
+  "yield_unit": "g",
+  "yield_amount": 5166,
+  "ingredients": [
+    {"name": "tomatkross_kg", "amount": 5000, "unit": "g"},
+    {"name": "salt_kg", "amount": 50, "unit": "g"},
+    {"name": "olivolja_biodynamisk_demeter_kg", "amount": 91, "unit": "g"},
+    {"name": "vitlok_kg", "amount": 25, "unit": "g"}
+  ],
+  "instruktioner": [
+    "Lägg alla ingredienser i en mixer.",
+    "Mixa slätt.",
+    "Använd direkt eller kyl i behållare."
+  ]
+}

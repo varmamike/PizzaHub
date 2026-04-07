@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ingrediensberäkning</title>
+    <style>
+        body { font-family: sans-serif; padding: 2em; background: #f4f4f4; }
+        h2 { color: #2a4d3f; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { padding: 8px; text-align: left; border: 1px solid #ddd; }
+        th { background: #2a4d3f; color: white; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        .total-row { background: #e8f5e8; font-weight: bold; }
+        .navigation { margin-top: 20px; text-align: center; }
+        a { color: #2a4d3f; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>{{ receptnamn }} – {{ antal }} pizza/pizzor</h2>
+        <table>
+            <tr>
+                <th>Ingrediens</th>
+                <th>Mängd</th>
+                <th>Enhet</th>
+                <th>Pris/enhet (SEK)</th>
+                <th>Kostnad (SEK)</th>
+            </tr>
+            {% for item in ingredienser %}
+            <tr>
+                <td>{{ item.namn }}</td>
+                <td>{{ item.mängd }}</td>
+                <td>{{ item.enhet }}</td>
+                <td>{{ "%.3f"|format(item.pris_per_enhet) }}</td>
+                <td>{{ "%.2f"|format(item.kostnad) }}</td>
+            </tr>
+            {% endfor %}
+            <tr class="total-row">
+                <td colspan="4"><strong>Total kostnad:</strong></td>
+                <td><strong>{{ "%.2f"|format(total_kostnad) }} SEK</strong></td>
+            </tr>
+        </table>
+        
+        <div class="navigation">
+            <a href="/kalkyl">Tillbaka till kalkyl</a> | 
+            <a href="/">Startsida</a>
+        </div>
+    </div>
+</body>
+</html>

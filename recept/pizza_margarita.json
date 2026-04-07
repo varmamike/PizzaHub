@@ -1,0 +1,63 @@
+{
+  "namn": "Pizza Margarita",
+  "portioner": 4,
+  "ingredienser": [
+    {
+      "namn": "Vetemjöl",
+      "mängd": 500,
+      "enhet": "g",
+      "pris_per_enhet": 0.004
+    },
+    {
+      "namn": "Vatten",
+      "mängd": 320,
+      "enhet": "ml",
+      "pris_per_enhet": 0.001
+    },
+    {
+      "namn": "Salt",
+      "mängd": 10,
+      "enhet": "g",
+      "pris_per_enhet": 0.01
+    },
+    {
+      "namn": "Olivolja",
+      "mängd": 25,
+      "enhet": "ml",
+      "pris_per_enhet": 0.02
+    },
+    {
+      "namn": "Jäst",
+      "mängd": 5,
+      "enhet": "g",
+      "pris_per_enhet": 0.05
+    },
+    {
+      "namn": "Tomatsås",
+      "mängd": 80,
+      "enhet": "g",
+      "pris_per_enhet": 0.03
+    },
+    {
+      "namn": "Mozzarella",
+      "mängd": 200,
+      "enhet": "g",
+      "pris_per_enhet": 0.08
+    },
+    {
+      "namn": "Basilika",
+      "mängd": 10,
+      "enhet": "g",
+      "pris_per_enhet": 0.15
+    }
+  ],
+  "instruktioner": [
+    "Bred tomatsås på pizzabotten.",
+    "Fördela mozzarellan jämnt.",
+    "Grädda vid 250°C i 7–9 minuter.",
+    "Lägg på färsk basilika efter gräddning."
+  ],
+  "type": "pizza",
+  "category": "pizza",
+  "name": "Pizza Margarita"
+}

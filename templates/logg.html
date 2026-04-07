@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-10 mx-auto">
+            <div class="card">
+                <div class="card-header" style="background-color: #4CAF50; color: white;">
+                    <h2 class="mb-0">📋 Lagerlogg - Alla Händelser</h2>
+                </div>
+                <div class="card-body">
+                    {% if logg_rader %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Tid</th>
+                                        <th>Händelse</th>
+                                        <th>Detaljer</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for rad in logg_rader %}
+                                        <tr>
+                                            <td>
+                                                {% if '[' in rad and ']' in rad %}
+                                                    {{ rad.split(']')[0].replace('[', '') }}
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if 'Händelse:' in rad %}
+                                                    {% set händelse = rad.split('Händelse:')[1].split(',')[0].strip() %}
+                                                    {% if 'Produktion' in händelse %}
+                                                        <span class="badge bg-success">🍕 {{ händelse }}</span>
+                                                    {% elif 'leverera' in händelse %}
+                                                        <span class="badge bg-primary">📦 {{ händelse }}</span>
+                                                    {% elif 'kassera' in händelse %}
+                                                        <span class="badge bg-danger">🗑️ {{ händelse }}</span>
+                                                    {% elif 'sekunda' in händelse %}
+                                                        <span class="badge bg-warning">⚠️ {{ händelse }}</span>
+                                                    {% else %}
+                                                        <span class="badge bg-info">{{ händelse }}</span>
+                                                    {% endif %}
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if 'Pizza:' in rad %}
+                                                    {% set pizza = rad.split('Pizza:')[1].split(',')[0].strip() %}
+                                                    <strong>{{ pizza }}</strong>
+                                                {% endif %}
+                                                {% if 'Antal:' in rad %}
+                                                    {% set antal = rad.split('Antal:')[1].strip() %}
+                                                    - {{ antal }} st
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i data-feather="info"></i>
+                            Inga loggposter ännu. Lagerhändelser kommer att visas här när de sker.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="mt-3">
+                <a href="/lager" class="btn btn-success">
+                    <i data-feather="arrow-left"></i> Tillbaka till Lager
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Aktivera Feather icons
+    feather.replace();
+</script>
+{% endblock %}

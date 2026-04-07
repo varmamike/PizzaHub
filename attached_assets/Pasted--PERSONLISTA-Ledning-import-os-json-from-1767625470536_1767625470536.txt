@@ -1,0 +1,111 @@
+# =========================
+# PERSONLISTA (Ledning)
+# =========================
+import os, json
+from flask import request, redirect, url_for, render_template_string
+
+PERSONAL_FILE = os.path.join("data", "personal.json")
+
+def _load_personal():
+    os.makedirs("data", exist_ok=True)
+    if not os.path.exists(PERSONAL_FILE):
+        return []
+    with open(PERSONAL_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+def _save_personal(rows):
+    os.makedirs("data", exist_ok=True)
+    with open(PERSONAL_FILE, "w", encoding="utf-8") as f:
+        json.dump(rows, f, ensure_ascii=False, indent=2)
+
+def _mask_pnr(pnr: str) -> str:
+    pnr = (pnr or "").strip()
+    if len(pnr) >= 4:
+        return "****" + pnr[-4:]
+    return "****"
+
+# OBS: Om du redan har en "ledning-login/roll"-kontroll i projektet,
+# kan vi koppla den hit senare. Just nu är detta en enkel MVP-route.
+@app.route("/ledning/personal", methods=["GET", "POST"])
+def ledning_personal():
+    rows = _load_personal()
+
+    if request.method == "POST":
+        action = request.form.get("action")
+
+        if action == "add":
+            name = (request.form.get("name") or "").strip()
+            pnr  = (request.form.get("pnr") or "").strip()
+            active = True if request.form.get("active") == "on" else False
+
+            if name and pnr:
+                rows.append({
+                    "id": str(int(__import__("time").time() * 1000)),
+                    "name": name,
+                    "pnr": pnr,
+                    "active": active
+                })
+                _save_personal(rows)
+
+        elif action == "toggle":
+            pid = request.form.get("id")
+            for r in rows:
+                if r.get("id") == pid:
+                    r["active"] = not bool(r.get("active"))
+                    break
+            _save_personal(rows)
+
+        elif action == "delete":
+            pid = request.form.get("id")
+            rows = [r for r in rows if r.get("id") != pid]
+            _save_personal(rows)
+
+        return redirect("/ledning/personal")
+
+    html = """
+    <h1>👥 Personlista (Ledning)</h1>
+    <p>Lägg till personer som ska kunna stämpla. Inaktiva syns inte i köksrullista.</p>
+
+    <h3>Lägg till person</h3>
+    <form method="post">
+      <input type="hidden" name="action" value="add">
+      <label>Namn</label><br>
+      <input name="name" style="width:320px" required><br><br>
+      <label>Personnummer</label><br>
+      <input name="pnr" style="width:320px" required placeholder="ÅÅÅÅMMDD-XXXX"><br><br>
+      <label><input type="checkbox" name="active" checked> Aktiv</label><br><br>
+      <button type="submit">Spara</button>
+    </form>
+
+    <hr>
+
+    <h3>Befintliga</h3>
+    <table border="1" cellpadding="8" cellspacing="0">
+      <tr><th>Namn</th><th>Personnummer</th><th>Status</th><th>Åtgärder</th></tr>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.name }}</td>
+        <td>{{ mask(r.pnr) }}</td>
+        <td>{% if r.active %}✅ Aktiv{% else %}⛔ Inaktiv{% endif %}</td>
+        <td style="white-space:nowrap;">
+          <form method="post" style="display:inline;">
+            <input type="hidden" name="action" value="toggle">
+            <input type="hidden" name="id" value="{{ r.id }}">
+            <button type="submit">{% if r.active %}Inaktivera{% else %}Aktivera{% endif %}</button>
+          </form>
+          <form method="post" style="display:inline; margin-left:6px;">
+            <input type="hidden" name="action" value="delete">
+            <input type="hidden" name="id" value="{{ r.id }}">
+            <button type="submit" onclick="return confirm('Ta bort person?')">Ta bort</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <p style="margin-top:16px;"><a href="/">⬅️ Tillbaka till dashboard</a></p>
+    """
+    # Gör dictar lättåtkomliga i templaten
+    class Obj: 
+        def __init__(self, d): self.__dict__.update(d)
+    return render_template_string(html, rows=[Obj(r) for r in rows], mask=_mask_pnr)

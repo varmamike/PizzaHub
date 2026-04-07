@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Varma Pizza Hub – Kalkyl</title>
+    <style>
+        body { font-family: sans-serif; padding: 2em; background: #f4f4f4; }
+        h1 { color: #2a4d3f; }
+        .container { max-width: 500px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; }
+        label { display: block; margin-top: 15px; font-weight: bold; }
+        input, button { width: 100%; padding: 10px; margin-top: 5px; font-size: 1em; box-sizing: border-box; }
+        button { background: #2a4d3f; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 20px; }
+        button:hover { background: #1a3d2f; }
+        .navigation { text-align: center; margin-top: 20px; }
+        a { color: #2a4d3f; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Beräkna ingredienser</h1>
+        <form method="POST" action="/berakna-ingredienser">
+            <label for="recept">Receptfil (utan .json):</label>
+            <input type="text" id="recept" name="recept" placeholder="t.ex. pizza_margarita">
+            
+            <label for="antal">Antal portioner:</label>
+            <input type="number" id="antal" name="antal" min="1" placeholder="Ange antal portioner">
+            
+            <button type="submit">Beräkna</button>
+        </form>
+        
+        <div class="navigation">
+            <a href="/">⬅ Tillbaka till startsidan</a>
+        </div>
+    </div>
+</body>
+</html>

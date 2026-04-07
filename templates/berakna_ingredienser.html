@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <title>Beräkna ingredienser</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>🧮 Beräkna ingredienser</h1>
+
+    <form method="POST" class="form-section">
+      <label for="receptfil">Välj recept:</label>
+      <select name="receptfil" required>
+        {% for fil in receptfiler %}
+          <option value="{{ fil }}" {% if fil == receptfil %}selected{% endif %}>{{ fil.replace('.json', '') }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="antal">Antal pizzor:</label>
+      <input type="number" name="antal" value="{{ antal }}" min="1" required>
+
+      <button type="submit">Beräkna</button>
+    </form>
+
+    {% if ingredienser %}
+    <div class="result-section">
+      <h2>Ingredienser för {{ antal }} pizza{{ "or" if antal > 1 else "" }}:</h2>
+      <ul>
+        {% for namn, info in ingredienser.items() %}
+          <li>{{ namn }}: <strong>{{ info.total }}</strong> {{ info.enhet }}</li>
+        {% endfor %}
+      </ul>
+
+      <!-- Popup -->
+      <div id="popup" class="popup show">
+        <img src="{{ url_for('static', filename='check.svg') }}" alt="Klar" class="popup-icon">
+        <p>Beräkning klar!</p>
+      </div>
+      <audio id="successSound" autoplay>
+        <source src="{{ url_for('static', filename='success.mp3') }}" type="audio/mpeg">
+      </audio>
+    </div>
+    {% endif %}
+
+    <a href="/" class="back-link">⬅️ Tillbaka till startsidan</a>
+  </div>
+
+  <script>
+    setTimeout(() => {
+      const popup = document.getElementById("popup");
+      if (popup) popup.classList.remove("show");
+    }, 4000);
+  </script>
+</body>
+</html>

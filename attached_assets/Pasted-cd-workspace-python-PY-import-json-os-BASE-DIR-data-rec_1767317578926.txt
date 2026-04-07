@@ -1,0 +1,251 @@
+cd ~/workspace
+
+python - <<'PY'
+import json, os
+
+BASE_DIR = "data/recept"
+os.makedirs(BASE_DIR, exist_ok=True)
+
+def write_json(path, data):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+# --- SVINN (låst standard enligt ditt OK) ---
+SVINN = {
+    "morot": 0.20,      # skalning/puts
+    "gul_lok": 0.12,    # skalning
+    "rodlok": 0.12,     # skalning
+    "potatis": 0.20,    # maskinskal/puts
+    "gronkål": 0.30,    # repning
+    "rodbeta": 0.20,    # skalning/puts
+    "purjolok": 0.25,   # rensning
+    "paprika": 0.15,    # rensning
+    "vitlok": 0.20,     # skal
+}
+UGN_LOSS = 0.25        # tillagningsförlust för ugnsbakade rotfrukter
+
+# Hjälp: köp-mängd från "användbar" mängd
+def purchase_from_usable(usable_kg, waste):
+    return usable_kg / (1.0 - waste)
+
+# Hjälp: färdig vikt efter ugn
+def after_oven(usable_kg):
+    return usable_kg * (1.0 - UGN_LOSS)
+
+# -----------------------------
+# TOPPING 1: Carrot & Onion
+# Du angav batch: 15 kg morot (skalad/tärnad), 3 kg gul lök (skalad/skivad rå),
+# 3 kg rödlök (skalad/skivad rå), rapsolja 0.2 kg, salt 0.15 kg, svartpeppar 0.03 kg, timjan 0.075 kg
+# Vi modellerar inköp (köp-vikt) så kostnad och beställning blir korrekt.
+# -----------------------------
+morot_usable = 15.0
+gul_lok_usable = 3.0
+rodlok_usable = 3.0
+
+morot_buy = purchase_from_usable(morot_usable, SVINN["morot"])     # kg att köpa
+gul_lok_buy = purchase_from_usable(gul_lok_usable, SVINN["gul_lok"])
+rodlok_buy = purchase_from_usable(rodlok_usable, SVINN["rodlok"])
+
+morot_baked = after_oven(morot_usable)  # färdig morot efter ugn
+
+topping1_yield = morot_baked + gul_lok_usable + rodlok_usable + 0.2 + 0.15 + 0.03 + 0.075  # kg
+topping1 = {
+  "type": "base",
+  "category": "topping",
+  "name": "Topping Carrot & Onion (batch)",
+  "yields": topping1_yield,  # kg färdig topping
+  "unit": "kg",
+  "ingredients": [
+    {"key":"morot_kg", "qty": morot_buy, "unit":"kg", "notes":"Köp-vikt. 20% svinn. 15 kg skalad. 25% ugnförlust."},
+    {"key":"gul_lok_kg", "qty": gul_lok_buy, "unit":"kg", "notes":"Köp-vikt. 12% svinn. 3 kg skalad, rå."},
+    {"key":"rodlok_kg", "qty": rodlok_buy, "unit":"kg", "notes":"Köp-vikt. 12% svinn. 3 kg skalad, rå."},
+    {"key":"rapsolja_kg", "qty": 0.2, "unit":"kg"},
+    {"key":"salt_kg", "qty": 0.15, "unit":"kg"},
+    {"key":"svartpeppar_kg", "qty": 0.03, "unit":"kg"},
+    {"key":"timjan_kg", "qty": 0.075, "unit":"kg"}
+  ],
+  "notes": "Process: ugnsbaka morot 200°C ca 20 min med olja/salt/peppar/timjan, kyl. Blanda med rå gul lök + rödlök."
+}
+write_json(os.path.join(BASE_DIR, "topping_carrot_onion.json"), topping1)
+
+# -----------------------------
+# TOPPING 2: Hot Potato
+# Batch: 20 kg potatis (skalad/tärnad), 7 kg rödlök (skalad/skivad rå),
+# 3 kg grönkål (repad/skivad rå), rapsolja 0.3 kg, salt 0.3 kg, timjan 0.15 kg
+# -----------------------------
+potatis_usable = 20.0
+rodlok2_usable = 7.0
+gronkål_usable = 3.0
+
+potatis_buy = purchase_from_usable(potatis_usable, SVINN["potatis"])
+rodlok2_buy = purchase_from_usable(rodlok2_usable, SVINN["rodlok"])
+gronkål_buy = purchase_from_usable(gronkål_usable, SVINN["gronkål"])
+
+potatis_baked = after_oven(potatis_usable)
+
+topping2_yield = potatis_baked + rodlok2_usable + gronkål_usable + 0.3 + 0.3 + 0.15
+topping2 = {
+  "type":"base",
+  "category":"topping",
+  "name":"Topping Hot Potato (batch)",
+  "yields": topping2_yield,
+  "unit":"kg",
+  "ingredients":[
+    {"key":"potatis_kg","qty":potatis_buy,"unit":"kg","notes":"Köp-vikt. 20% svinn. 20 kg skalad. 25% ugnförlust."},
+    {"key":"rodlok_kg","qty":rodlok2_buy,"unit":"kg","notes":"Köp-vikt. 12% svinn. 7 kg skalad, rå."},
+    {"key":"gronkål_kg","qty":gronkål_buy,"unit":"kg","notes":"Köp-vikt. 30% svinn (repad). 3 kg repad, rå."},
+    {"key":"rapsolja_kg","qty":0.3,"unit":"kg"},
+    {"key":"salt_kg","qty":0.3,"unit":"kg"},
+    {"key":"timjan_kg","qty":0.15,"unit":"kg"}
+  ],
+  "notes":"Process: ugnsbaka potatis 200°C ca 20 min med olja/salt/timjan, kyl. Blanda med rå rödlök + grönkål."
+}
+write_json(os.path.join(BASE_DIR, "topping_hot_potato.json"), topping2)
+
+# -----------------------------
+# TOPPING 3: Beetroot & Leek
+# Batch: 20 kg rödbeta (tvättad/skalad/tärnad), 6 kg purjolök (rensad/skivad rå),
+# rapsolja 0.3 kg, salt 0.3 kg, rosmarin 0.15 kg, svartpeppar 0.1 kg
+# -----------------------------
+rodbeta_usable = 20.0
+purjolok_usable = 6.0
+
+rodbeta_buy = purchase_from_usable(rodbeta_usable, SVINN["rodbeta"])
+purjolok_buy = purchase_from_usable(purjolok_usable, SVINN["purjolok"])
+
+rodbeta_baked = after_oven(rodbeta_usable)
+
+topping3_yield = rodbeta_baked + purjolok_usable + 0.3 + 0.3 + 0.15 + 0.1
+topping3 = {
+  "type":"base",
+  "category":"topping",
+  "name":"Topping Beetroot & Leek (batch)",
+  "yields": topping3_yield,
+  "unit":"kg",
+  "ingredients":[
+    {"key":"rodbeta_kg","qty":rodbeta_buy,"unit":"kg","notes":"Köp-vikt. 20% svinn. 20 kg skalad. 25% ugnförlust."},
+    {"key":"purjolok_kg","qty":purjolok_buy,"unit":"kg","notes":"Köp-vikt. 25% svinn. 6 kg rensad, rå."},
+    {"key":"rapsolja_kg","qty":0.3,"unit":"kg"},
+    {"key":"salt_kg","qty":0.3,"unit":"kg"},
+    {"key":"rosmarin_kg","qty":0.15,"unit":"kg"},
+    {"key":"svartpeppar_kg","qty":0.1,"unit":"kg"}
+  ],
+  "notes":"Process: ugnsbaka rödbeta 200°C ca 20 min med olja/salt/rosmarin/peppar, kyl. Blanda med rå purjolök."
+}
+write_json(os.path.join(BASE_DIR, "topping_beetroot_leek.json"), topping3)
+
+# -----------------------------
+# BAS: Paprika–Chiliolja (batch)
+# Din testbatch: rapsolja 5 kg, rensad paprika 1.6 kg, torkad chili 0.25 kg, vitlök 0.35 kg, salt 0.1 kg
+# Vi modellerar inköp för paprika & vitlök via svinn.
+# -----------------------------
+paprika_usable = 1.6
+vitlok_usable = 0.35
+
+paprika_buy = purchase_from_usable(paprika_usable, SVINN["paprika"])  # köp-vikt
+vitlok_buy = purchase_from_usable(vitlok_usable, SVINN["vitlok"])      # köp-vikt
+
+oil_yield = 5.0 + paprika_usable + vitlok_usable + 0.25 + 0.1  # kg (förenklad yield, bra för portionering)
+paprika_chiliolja = {
+  "type":"base",
+  "category":"oil",
+  "name":"Paprika–Chiliolja (batch)",
+  "yields": oil_yield,
+  "unit":"kg",
+  "ingredients":[
+    {"key":"rapsolja_kg","qty":5.0,"unit":"kg"},
+    {"key":"paprika_farsk_kg","qty":paprika_buy,"unit":"kg","notes":"Köp-vikt. 15% svinn. 1.6 kg rensad i batch."},
+    {"key":"torkad_chili_kg","qty":0.25,"unit":"kg","notes":"Torkad chili, styrka justeras via sort/blandning."},
+    {"key":"vitlok_kg","qty":vitlok_buy,"unit":"kg","notes":"Köp-vikt. 20% svinn. 0.35 kg skalad i batch."},
+    {"key":"salt_kg","qty":0.1,"unit":"kg"}
+  ],
+  "notes":"Process: ca 90°C i 3 h, vila över natt, mixas HELT slät (för flaskpip). 20 g per pizza Hot Potato."
+}
+write_json(os.path.join(BASE_DIR, "paprika_chiliolja.json"), paprika_chiliolja)
+
+# -----------------------------
+# Uppdatera pizzorna till key/qty och koppla toppingsrecept
+# (Biodynamic Giardiniera lämnas orörd tills du aktiverar den.)
+# -----------------------------
+def write_pizza(path, name, ingredients, notes=""):
+    d={
+      "type":"pizza",
+      "category":"pizza",
+      "name":name,
+      "yields":1,
+      "ingredients":ingredients,
+      "notes":notes
+    }
+    write_json(path, d)
+
+# Margarita (låst)
+write_pizza(
+  os.path.join(BASE_DIR, "pizza_margarita.json"),
+  "Pizza Margarita",
+  [
+    {"key":"pizzadeg_270g","qty":1,"unit":"st"},
+    {"key":"pizzasas_kg","qty":50,"unit":"g"},
+    {"key":"humlanost_kg","qty":93.75,"unit":"g"},
+    {"key":"oregano_kg","qty":0.5,"unit":"g"},
+  ],
+  notes="Låst recept."
+)
+
+# Pizza bottnar (låst)
+write_pizza(
+  os.path.join(BASE_DIR, "pizza_bottnar_med_tomatsas.json"),
+  "Pizza bottnar med tomatsås",
+  [
+    {"key":"pizzadeg_270g","qty":1,"unit":"st"},
+    {"key":"pizzasas_kg","qty":50,"unit":"g"}
+  ],
+  notes="Basprodukt: endast deg + pizzasås."
+)
+
+# Carrot & Onion
+write_pizza(
+  os.path.join(BASE_DIR, "pizza_carrot_onion.json"),
+  "Pizza Carrot & Onion",
+  [
+    {"key":"pizzadeg_270g","qty":1,"unit":"st"},
+    {"key":"pizzasas_kg","qty":50,"unit":"g"},
+    {"key":"humlanost_kg","qty":44,"unit":"g"},
+    {"key":"getost_kg","qty":38,"unit":"g"},
+    {"key":"topping_carrot_onion","qty":82,"unit":"g"},
+    {"key":"spenatpesto_kg","qty":25,"unit":"g"}
+  ],
+  notes="82 g topping per pizza. Svinn & yields hanteras i toppingreceptet."
+)
+
+# Hot Potato
+write_pizza(
+  os.path.join(BASE_DIR, "pizza_hot_potato.json"),
+  "Pizza Hot Potato",
+  [
+    {"key":"pizzadeg_270g","qty":1,"unit":"st"},
+    {"key":"pizzasas_kg","qty":50,"unit":"g"},
+    {"key":"humlanost_kg","qty":44,"unit":"g"},
+    {"key":"getost_kg","qty":38,"unit":"g"},
+    {"key":"topping_hot_potato","qty":82,"unit":"g"},
+    {"key":"paprika_chiliolja","qty":20,"unit":"g"}
+  ],
+  notes="82 g topping + 20 g paprika–chiliolja per pizza."
+)
+
+# Beetroot & Leek
+write_pizza(
+  os.path.join(BASE_DIR, "pizza_beetroot_leek.json"),
+  "Pizza Beetroot & Leek",
+  [
+    {"key":"pizzadeg_270g","qty":1,"unit":"st"},
+    {"key":"pizzasas_kg","qty":50,"unit":"g"},
+    {"key":"humlanost_kg","qty":44,"unit":"g"},
+    {"key":"getost_kg","qty":38,"unit":"g"},
+    {"key":"topping_beetroot_leek","qty":82,"unit":"g"},
+    {"key":"spenatpesto_kg","qty":25,"unit":"g"}
+  ],
+  notes="82 g topping + 25 g spenatpesto per pizza."
+)
+
+print("✅ Skapat/uppdaterat toppings + olja + pizzor i key/qty-format.")
+PY

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledning – PizzaHub</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#f6f8f7;color:#111}
+    header{background:#217A4A;color:#fff;padding:16px 18px}
+    .wrap{max-width:600px;margin:0 auto;padding:16px}
+    .card{background:#fff;border:1px solid #e6ece8;border-radius:12px;padding:14px;margin:12px 0}
+    input,button{font-size:18px}
+    input{width:100%;padding:12px;border:1px solid #cfd8d3;border-radius:10px;box-sizing:border-box}
+    .btn{background:#217A4A;border:none;color:#fff;padding:12px 14px;border-radius:10px;font-weight:700;width:100%;cursor:pointer}
+    .muted{color:#4b5563}
+    .flash{border-radius:10px;padding:10px 12px;margin:10px 0;background:#fff0f0;border:1px solid #f3b3b3}
+    a{color:#217A4A;text-decoration:none;font-weight:600}
+  </style>
+</head>
+<body>
+<header>
+  <h2 style="margin:0">🔐 Ledning</h2>
+</header>
+<div class="wrap">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for cat, msg in messages %}
+        <div class="flash">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="card">
+    {% if required_pin %}
+      <div class="muted">Ange PIN för ledningsläge.</div>
+      <form method="post" style="margin-top:10px">
+        <input name="pin" placeholder="PIN" type="password">
+        <button class="btn" type="submit" style="margin-top:10px">Logga in</button>
+      </form>
+    {% else %}
+      <div class="muted">Ingen PIN är satt. Du släpps in direkt.</div>
+      <form method="post" style="margin-top:10px">
+        <button class="btn" type="submit">Öppna rapporter</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="muted">Kök/iPad-läge finns på <a href="/kitchen">/kitchen</a></div>
+  </div>
+
+  <div class="card" style="display:flex;gap:12px;flex-wrap:wrap;">
+    <a href="/ledning/personal">👥 Personlista</a>
+    <a href="/ledning/personalliggare">🧾 Personalliggare</a>
+  </div>
+
+  <div class="card">
+    <a href="/">← Tillbaka till dashboard</a>
+  </div>
+</div>
+</body>
+</html>

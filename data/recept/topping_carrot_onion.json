@@ -1,0 +1,48 @@
+{
+  "type": "base",
+  "category": "topping",
+  "name": "Topping Carrot & Onion (batch)",
+  "yields": 17.705,
+  "unit": "kg",
+  "ingredients": [
+    {
+      "key": "morot_kg",
+      "qty": 18.75,
+      "unit": "kg",
+      "notes": "Köp-vikt. 20% svinn. 15 kg skalad. 25% ugnförlust."
+    },
+    {
+      "key": "gul_lok_kg",
+      "qty": 3.409090909090909,
+      "unit": "kg",
+      "notes": "Köp-vikt. 12% svinn. 3 kg skalad, rå."
+    },
+    {
+      "key": "rodlok_kg",
+      "qty": 3.409090909090909,
+      "unit": "kg",
+      "notes": "Köp-vikt. 12% svinn. 3 kg skalad, rå."
+    },
+    {
+      "key": "rapsolja_kg",
+      "qty": 0.2,
+      "unit": "kg"
+    },
+    {
+      "key": "salt_kg",
+      "qty": 0.15,
+      "unit": "kg"
+    },
+    {
+      "key": "svartpeppar_kg",
+      "qty": 0.03,
+      "unit": "kg"
+    },
+    {
+      "key": "timjan_kg",
+      "qty": 0.075,
+      "unit": "kg"
+    }
+  ],
+  "notes": "Process: ugnsbaka morot 200°C ca 20 min med olja/salt/peppar/timjan, kyl. Blanda med rå gul lök + rödlök."
+}

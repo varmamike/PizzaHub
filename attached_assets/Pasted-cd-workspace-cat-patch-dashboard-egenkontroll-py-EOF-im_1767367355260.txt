@@ -1,0 +1,105 @@
+cd ~/workspace
+
+cat > patch_dashboard_egenkontroll.py <<'EOF'
+import os, re, sys
+
+TEMPL_DIR = "templates"
+
+BLOCK = r"""
+<!-- ✅ EGENKONTROLL (AUTO-INSATT) -->
+<div class="card" style="margin:12px 0; border:1px solid #e6ece8; border-radius:12px; padding:14px; background:#fff;">
+  <div style="font-weight:800; margin-bottom:10px;">✅ Egenkontroll</div>
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <a href="/kitchen" style="display:inline-block; padding:12px 14px; border-radius:12px; background:#217A4A; color:#fff; font-weight:800; text-decoration:none;">
+      Kök (iPad) → Egenkontroll
+    </a>
+    <a href="/ledning" style="display:inline-block; padding:12px 14px; border-radius:12px; background:#0f5d33; color:#fff; font-weight:800; text-decoration:none;">
+      Ledning (du/Daniel) → Rapport
+    </a>
+    <a href="/egenkontroll/passes" style="display:inline-block; padding:12px 14px; border-radius:12px; background:#eef6f1; color:#217A4A; font-weight:800; text-decoration:none; border:1px solid #cfe6da;">
+      Ändra passlista
+    </a>
+  </div>
+  <div style="margin-top:8px; color:#4b5563;">
+    Köket fyller i per pass och signerar. Ledning ser rapport och kan ändra pass.
+  </div>
+</div>
+<!-- ✅ EGENKONTROLL (AUTO-INSATT) -->
+""".strip() + "\n"
+
+def find_dashboard_templates():
+    hits = []
+    if not os.path.isdir(TEMPL_DIR):
+        return hits
+    for fn in os.listdir(TEMPL_DIR):
+        if not fn.lower().endswith((".html", ".htm")):
+            continue
+        path = os.path.join(TEMPL_DIR, fn)
+        try:
+            txt = open(path, "r", encoding="utf-8").read()
+        except Exception:
+            continue
+
+        # Heuristik: dashboard/index/startsida brukar innehålla länkar till "Visa recept", "Etikett", "Svinn", etc
+        score = 0
+        for kw in ["dashboard", "Dash", "Visa recept", "Etikett", "Svinn", "lager", "Kostnad", "Pizza Recept"]:
+            if kw.lower() in txt.lower():
+                score += 1
+        if score >= 2:
+            hits.append((score, path))
+    hits.sort(reverse=True, key=lambda x: x[0])
+    return [p for _, p in hits]
+
+def insert_block(path):
+    txt = open(path, "r", encoding="utf-8").read()
+
+    if "EGENKONTROLL (AUTO-INSATT)" in txt:
+        return False, "redan insatt"
+
+    # Försök sätta blocket nära toppen av innehållet (efter ev <main> / container / wrap), annars före </body>
+    patterns = [
+        r"(<main[^>]*>\s*)",
+        r"(<div[^>]+class=['\"][^'\"]*(wrap|container)[^'\"]*['\"][^>]*>\s*)",
+        r"(<body[^>]*>\s*)",
+    ]
+
+    for pat in patterns:
+        m = re.search(pat, txt, flags=re.I | re.M)
+        if m:
+            ins = m.end()
+            txt2 = txt[:ins] + "\n" + BLOCK + txt[ins:]
+            open(path, "w", encoding="utf-8").write(txt2)
+            return True, "insatt vid topp"
+
+    m = re.search(r"(</body\s*>)", txt, flags=re.I)
+    if m:
+        ins = m.start()
+        txt2 = txt[:ins] + "\n" + BLOCK + txt[ins:]
+        open(path, "w", encoding="utf-8").write(txt2)
+        return True, "insatt före </body>"
+
+    # fallback: append
+    open(path, "w", encoding="utf-8").write(txt + "\n" + BLOCK)
+    return True, "append"
+
+cands = find_dashboard_templates()
+
+if not cands:
+    print("Hittade ingen dashboard-mall automatiskt i templates/.")
+    print("Kör: ls templates och säg vilken som är startsidan (t.ex. index.html / dashboard.html).")
+    sys.exit(1)
+
+changed_any = False
+for p in cands[:3]:  # patcha max 3 toppkandidater för att vara säkert
+    ok, msg = insert_block(p)
+    print(f"{os.path.basename(p)}: {msg}")
+    changed_any = changed_any or ok
+
+if changed_any:
+    print("\nKLART ✅ Dashboard har fått länkar till egenkontroll.")
+    print("Starta om appen och uppdatera sidan.")
+else:
+    print("\nInga ändringar gjorda (blocket fanns redan).")
+EOF
+
+python patch_dashboard_egenkontroll.py

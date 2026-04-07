@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <title>Sekunda Pizzor</title>
+  <style>
+    body { font-family: sans-serif; background: #f7f7f7; padding: 2rem; }
+    h1 { color: #333; }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      background: white;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: left;
+    }
+    th { background: #eaeaea; }
+  </style>
+</head>
+<body>
+  <h1>Sekunda Pizzor – Fabrikens Andrahandssortering</h1>
+  {% if sekunda_pizzor %}
+  <table>
+    <thead>
+      <tr>
+        <th>Pizza</th>
+        <th>Antal</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for pizza, antal in sekunda_pizzor.items() %}
+      <tr>
+        <td>{{ pizza }}</td>
+        <td>{{ antal }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p>Det finns inga sekunda pizzor just nu.</p>
+  {% endif %}
+
+  <div style="margin-top: 40px; text-align: center;">
+    <a href="/justera_lager" style="display: inline-block; background: #d4851f; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; margin-right: 10px;">Justera Lager</a>
+    <a href="/lager" style="display: inline-block; background: #2a4d3f; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; margin-right: 10px;">Tillbaka till Lager</a>
+    <a href="/" style="display: inline-block; background: #666; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Startsida</a>
+  </div>
+</body>
+</html>

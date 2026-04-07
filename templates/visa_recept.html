@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ recept.namn }} - Varma Pizza Hub</title>
+    <style>
+        body { font-family: sans-serif; padding: 2em; background: #f4f4f4; }
+        h1 { color: #2a4d3f; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; }
+        .ingrediens { margin: 5px 0; }
+        .navigation { margin-top: 20px; }
+        a { color: #2a4d3f; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>{{ recept.namn }}</h1>
+        
+        {% if recept.portioner %}
+        <p><strong>Portioner:</strong> {{ recept.portioner }}</p>
+        {% endif %}
+        
+        <h2>Ingredienser</h2>
+        <ul>
+            {% for ingrediens in recept.ingredienser %}
+            <li class="ingrediens">
+                {{ ingrediens.mängd }} {{ ingrediens.enhet }} {{ ingrediens.namn }}
+                {% if ingrediens.kostnad %}
+                <span style="color: #666; font-size: 0.9em;"> - {{ ingrediens.kostnad }} kr</span>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        
+        {% if recept.total_kostnad %}
+        <div style="margin-top: 20px; padding: 15px; background: #f0f8f0; border-left: 4px solid #2a4d3f;">
+            <h3 style="color: #2a4d3f; margin: 0 0 10px 0;">Kostnadskalkyl</h3>
+            <p><strong>Total kostnad:</strong> {{ recept.total_kostnad }} kr</p>
+            {% if recept.portioner %}
+            <p><strong>Kostnad per portion:</strong> {{ "%.2f"|format(recept.total_kostnad / recept.portioner) }} kr</p>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        <h2>Instruktioner</h2>
+        {% if recept.instruktioner is string %}
+        <p>{{ recept.instruktioner }}</p>
+        {% else %}
+        <ol>
+            {% for steg in recept.instruktioner %}
+            <li>{{ steg }}</li>
+            {% endfor %}
+        </ol>
+        {% endif %}
+        
+        <div class="navigation">
+            <a href="/">⬅ Tillbaka till startsidan</a>
+        </div>
+    </div>
+</body>
+</html>

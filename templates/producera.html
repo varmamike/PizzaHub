@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Producera pizza – Varma Pizza Hub</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        label, select, input { display: block; margin: 10px 0; }
+        button { padding: 8px 12px; }
+    </style>
+</head>
+<body>
+    <h1>Produktion av pizza</h1>
+    <form method="POST" action="/producera">
+        <label for="recept">Välj pizzarecept:</label>
+        <select name="recept" id="recept">
+            <option value="pizza_margarita">Margarita</option>
+            <option value="pizza_hot_potato">Hot Potato</option>
+            <option value="pizza_beetroot_leek">Beetroot & Leek</option>
+            <option value="pizza_carrot_onion">Carrot & Onion</option>
+        </select>
+
+        <label for="antal">Antal pizzor som produceras:</label>
+        <input type="number" name="antal" id="antal" value="1" min="1" required>
+
+        <button type="submit">Uppdatera lager</button>
+    </form>
+</body>
+</html>

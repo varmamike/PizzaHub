@@ -1,0 +1,47 @@
+{
+  "name": "Hot Potato",
+  "type": "pizza",
+  "category": "pizza",
+  "ingredients": [
+    {
+      "name": "Pizzadeg 270g",
+      "amount": 1,
+      "unit": "st"
+    },
+    {
+      "name": "tomatsas_kg",
+      "amount": 80,
+      "unit": "g"
+    },
+    {
+      "name": "mozzarella_kg",
+      "amount": 120,
+      "unit": "g"
+    },
+    {
+      "name": "potatis_kg",
+      "amount": 140,
+      "unit": "g"
+    },
+    {
+      "name": "rodlok_kg",
+      "amount": 40,
+      "unit": "g"
+    },
+    {
+      "name": "chili_kg",
+      "amount": 6,
+      "unit": "g"
+    },
+    {
+      "name": "olivolja_l",
+      "amount": 10,
+      "unit": "g"
+    },
+    {
+      "name": "salt_kg",
+      "amount": 2,
+      "unit": "g"
+    }
+  ]
+}

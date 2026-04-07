@@ -1,0 +1,22 @@
+{
+  "name": "PizzaBottnar med tomatsås",
+  "type": "pizza",
+  "category": "pizza",
+  "ingredients": [
+    {
+      "name": "Pizzadeg 270g",
+      "amount": 1,
+      "unit": "st"
+    },
+    {
+      "name": "tomatsas_kg",
+      "amount": 100,
+      "unit": "g"
+    },
+    {
+      "name": "olivolja_l",
+      "amount": 6,
+      "unit": "g"
+    }
+  ]
+}

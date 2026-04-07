@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head><title>Prisjustering</title></head>
+<body>
+  <h1>Justera dagspriser</h1>
+  <form method="POST">
+    <select name="råvara">
+      {% for r in priser %}
+        <option value="{{ r }}">{{ r }} ({{ priser[r]["pris"] }} kr)</option>
+      {% endfor %}
+    </select>
+    <input type="number" step="0.01" name="nytt_pris" placeholder="Nytt pris">
+    <button type="submit">Uppdatera</button>
+  </form>
+</body>
+</html>

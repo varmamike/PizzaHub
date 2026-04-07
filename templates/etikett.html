@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <title>Etikett – {{ recept.namn }}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <div id="popup" class="popup success show">
+            <img src="/static/check.svg" alt="klar" class="popup-icon">
+            <p>Etikett genererad för {{ recept.namn }}</p>
+        </div>
+        <audio id="successSound" autoplay>
+            <source src="/static/success.mp3" type="audio/mpeg">
+        </audio>
+        <script>
+            setTimeout(() => {
+                const popup = document.getElementById("popup");
+                if (popup) popup.classList.remove("show");
+            }, 4000);
+        </script>
+
+        <div class="form-section">
+            <h1>🏷️ Etikett för {{ recept.namn }}</h1>
+            
+            <div class="result-section">
+                <h3>📋 Receptinformation</h3>
+                <ul>
+                    <li><strong>Batch:</strong> {{ batch }}</li>
+                    <li><strong>Datum:</strong> {{ datum }}</li>
+                </ul>
+            </div>
+
+            <div class="result-section">
+                <h3>🥫 Ingredienser</h3>
+                <ul>
+                    {% for ingr in recept.ingredienser %}
+                    <li><strong>{{ ingr.namn }}</strong> – {{ ingr.mängd }} {{ ingr.enhet }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="result-section" style="text-align: center;">
+                <h3>📱 QR-kod</h3>
+                <img src="data:image/png;base64,{{ qr }}" alt="QR-kod för {{ recept.namn }}" style="max-width: 200px; border: 2px solid #ffcc00; border-radius: 8px; padding: 10px; background: white;">
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-top: 20px;">
+                <a href="{{ url_for('etikett_pdf', receptfil=filnamn) }}" class="back-link" style="display: block; text-align: center; padding: 12px; background: #4caf50; color: white; border-radius: 8px; text-decoration: none;">📄 Ladda ner PDF</a>
+                <a href="/etikettark" class="back-link" style="display: block; text-align: center; padding: 12px; background: #3f51b5; color: white; border-radius: 8px; text-decoration: none;">📋 Etikettark</a>
+                <a href="/" class="back-link" style="display: block; text-align: center; padding: 12px; background: #666; color: white; border-radius: 8px; text-decoration: none;">⬅️ Startsida</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

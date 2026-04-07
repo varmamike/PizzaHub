@@ -1,0 +1,23 @@
+{
+    "ingredienser": {
+        "vetemjöl": 6500.0,
+        "tomatsås": 1180.0,
+        "ost": 4550.0,
+        "potatis": 1640,
+        "kale": 910
+    },
+    "fardiga_pizzor": {
+        "Pizza Margarita": 16,
+        "Pizza Hot Potato": 9,
+        "Pizza Beetroot & Leek": 103,
+        "Pizza Carrot & Onion": 108,
+        "Pizza Bottnar med Tomatsås": 0,
+        "Pizza Biodynamic Giardiniera": 0
+    },
+    "sekunda_pizzor": {
+        "Pizza Margarita": 2,
+        "Pizza Hot Potato": 6,
+        "Pizza Beetroot & Leek": 3,
+        "Pizza Carrot & Onion": 0
+    }
+}

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <title>Lagerhantering</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>📦 Lagerhantering</h1>
+
+        {% if message %}
+        <div id="popup" class="popup show">
+            <img src="/static/check.svg" alt="check" class="popup-icon">
+            <p>{{ message }}</p>
+        </div>
+        <audio id="successSound" autoplay>
+            <source src="/static/success.mp3" type="audio/mpeg">
+        </audio>
+        <script>
+            setTimeout(() => {
+                const popup = document.getElementById("popup");
+                if (popup) popup.classList.remove("show");
+            }, 4000);
+        </script>
+        {% endif %}
+
+        <div class="form-section">
+            <h2>Aktuellt lager:</h2>
+            <div class="result-section">
+                <h3>🍕 Färdiga pizzor</h3>
+                <ul>
+                    {% for pizza, antal in lager.fardiga_pizzor.items() %}
+                    <li><strong>{{ pizza }}</strong>: {{ antal }} st</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="result-section">
+                <h3>🔻 Sekunda pizzor</h3>
+                <ul>
+                    {% for pizza, antal in lager.sekunda_pizzor.items() %}
+                    <li><strong>{{ pizza }}</strong>: {{ antal }} st</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="result-section">
+                <h3>🥫 Ingredienser</h3>
+                <ul>
+                    {% for ing, mangd in lager.ingredienser.items() %}
+                    <li><strong>{{ ing }}</strong>: {{ mangd }} g/ml</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2>Lagerhantering</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 20px;">
+                <a href="/producera" class="back-link" style="display: block; text-align: center; padding: 12px; background: #4caf50; color: white; border-radius: 8px; text-decoration: none;">🏭 Producera Pizzor</a>
+                <a href="/justera_lager" class="back-link" style="display: block; text-align: center; padding: 12px; background: #ff9800; color: white; border-radius: 8px; text-decoration: none;">⚖️ Justera Lager</a>
+                <a href="/sekunda" class="back-link" style="display: block; text-align: center; padding: 12px; background: #9c27b0; color: white; border-radius: 8px; text-decoration: none;">🔻 Sekunda Pizzor</a>
+                <a href="/logg" class="back-link" style="display: block; text-align: center; padding: 12px; background: #607d8b; color: white; border-radius: 8px; text-decoration: none;">📋 Lagerlogg</a>
+                <a href="/etikettark" class="back-link" style="display: block; text-align: center; padding: 12px; background: #3f51b5; color: white; border-radius: 8px; text-decoration: none;">📄 Etikettark</a>
+                <a href="/" class="back-link" style="display: block; text-align: center; padding: 12px; background: #666; color: white; border-radius: 8px; text-decoration: none;">⬅️ Startsida</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

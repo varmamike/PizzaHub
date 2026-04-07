@@ -1,0 +1,4 @@
+{"timestamp": "2026-01-02 12:48:02", "date": "2026-01-02", "type": "ravara", "item": "morot_kg", "qty": 0.5, "unit": "kg", "reason": "Spilld", "comment": "test", "cost_sek": 10.75}
+{"timestamp": "2026-01-02 12:50:56", "date": "2026-01-02", "type": "pizza", "item": "Pizza Margarita", "qty": 2, "unit": "st", "reason": "För gammal", "comment": "testpost", "cost_sek": 31.47}
+{"timestamp": "2026-01-02 12:53:51", "date": "2026-01-02", "type": "pizza", "item": "Pizza Beetroot & Leek", "qty": 1, "unit": "st", "reason": "För gammal", "comment": "", "cost_sek": 21.33}
+{"timestamp": "2026-01-04 15:38:04", "date": "2026-01-04", "type": "pizza", "item": "Pizza Margarita", "qty": 1, "unit": "st", "reason": "Skada / Trasig", "comment": "", "cost_sek": 15.73, "pass": "Eftermiddag", "signatur": "Mike"}

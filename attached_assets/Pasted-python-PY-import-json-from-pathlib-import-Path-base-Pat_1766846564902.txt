@@ -1,0 +1,109 @@
+python - << 'PY'
+import json
+from pathlib import Path
+
+base = Path.home() / "workspace" / "data" / "recept"
+
+def write(fn, obj):
+    p = base / fn
+    p.write_text(json.dumps(obj, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("Skrev:", p.name)
+
+# --- GEMENSAMMA BASER (du har redan deg och sås som egna filer, men här lägger vi dem som ingrediensrader i pizzorna) ---
+DEG = {"name": "Pizzadeg (kalljäsning)", "amount": 1, "unit": "st"}
+SAS_80 = {"name": "Tomatsås bas", "amount": 80, "unit": "g"}
+SAS_100 = {"name": "Tomatsås bas", "amount": 100, "unit": "g"}
+MOZZ_120 = {"name": "Mozzarella", "amount": 120, "unit": "g"}
+
+# --- PIZZA: MARGARITA ---
+write("pizza_margarita.json", {
+  "name": "Margarita",
+  "type": "pizza",
+  "category": "pizza",
+  "ingredients": [
+    DEG,
+    SAS_80,
+    MOZZ_120,
+    {"name": "Olivolja", "amount": 6, "unit": "g"},
+    {"name": "Basilika", "amount": 3, "unit": "g"}
+  ]
+})
+
+# --- PIZZA: HOT POTATO ---
+write("pizza_hot_potato.json", {
+  "name": "Hot Potato",
+  "type": "pizza",
+  "category": "pizza",
+  "ingredients": [
+    DEG,
+    SAS_80,
+    MOZZ_120,
+    {"name": "Potatis (skivad)", "amount": 140, "unit": "g"},
+    {"name": "Rödlök (skivad)", "amount": 40, "unit": "g"},
+    {"name": "Chili", "amount": 6, "unit": "g"},
+    {"name": "Olivolja", "amount": 10, "unit": "g"},
+    {"name": "Salt", "amount": 2, "unit": "g"}
+  ]
+})
+
+# --- PIZZA: BEETROOT & LEEK ---
+write("pizza_beetroot_leek.json", {
+  "name": "Beetroot & Leek",
+  "type": "pizza",
+  "category": "pizza",
+  "ingredients": [
+    DEG,
+    SAS_80,
+    MOZZ_120,
+    {"name": "Rödbeta (tärnad/rostad)", "amount": 130, "unit": "g"},
+    {"name": "Purjolök (skivad)", "amount": 60, "unit": "g"},
+    {"name": "Olivolja", "amount": 10, "unit": "g"},
+    {"name": "Salt", "amount": 2, "unit": "g"}
+  ]
+})
+
+# --- PIZZA: CARROT & ONION ---
+write("pizza_carrot_onion.json", {
+  "name": "Carrot & Onion",
+  "type": "pizza",
+  "category": "pizza",
+  "ingredients": [
+    DEG,
+    SAS_80,
+    MOZZ_120,
+    {"name": "Morot (strimlad)", "amount": 120, "unit": "g"},
+    {"name": "Gullök (skivad)", "amount": 60, "unit": "g"},
+    {"name": "Olivolja", "amount": 10, "unit": "g"},
+    {"name": "Salt", "amount": 2, "unit": "g"}
+  ]
+})
+
+# --- PIZZA: BIODYNAMIC GIARDINIERA ---
+write("pizza_biodynamic_giardiniera.json", {
+  "name": "Biodynamic Giardiniera",
+  "type": "pizza",
+  "category": "pizza",
+  "ingredients": [
+    DEG,
+    SAS_80,
+    MOZZ_120,
+    {"name": "Giardiniera (biodynamisk)", "amount": 120, "unit": "g"},
+    {"name": "Olivolja", "amount": 8, "unit": "g"}
+  ]
+})
+
+# --- PIZZA: BOTTNAR MED TOMATSÅS (ingen ost) ---
+write("pizza_bottnar_med_tomatsas.json", {
+  "name": "PizzaBottnar med tomatsås",
+  "type": "pizza",
+  "category": "pizza",
+  "ingredients": [
+    DEG,
+    SAS_100,
+    {"name": "Olivolja", "amount": 6, "unit": "g"}
+  ]
+})
+
+print("\nKLART. Ingredienslistor är nu inskrivna i pizzafilerna.")
+print("Nästa steg: starta om appen och kontrollera att kostnadsrutan plockar upp ingredienserna.")
+PY

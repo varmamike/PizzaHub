@@ -1,0 +1,10 @@
+{
+  "name": "Pizzadeg Kalljaesning",
+  "type": "base",
+  "category": "base",
+  "yield_g": 270,
+  "ingredients": [
+    { "name": "Pizzadeg 270g", "amount": 270, "unit": "g" }
+  ],
+  "notes": "Dokumentation finns i /docs/pizzadeg_kalljaesning_dokumentation.md. Denna fil är en ren alias till basreceptet Pizzadeg 270g för att undvika dubbla strukturer och volymenheter."
+}

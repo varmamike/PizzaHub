@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom etikett - {{ custom_label.name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .print-label {
+                width: 8cm;
+                height: 5cm;
+                border: 2px solid #000;
+                padding: 10px;
+                margin: 0;
+                page-break-inside: avoid;
+            }
+            body { margin: 0; }
+        }
+        .print-label {
+            width: 8cm;
+            height: 5cm;
+            border: 2px solid #000;
+            padding: 10px;
+            margin: 20px auto;
+            background: white;
+            font-family: Arial, sans-serif;
+        }
+        .qr-code {
+            width: 60px;
+            height: 60px;
+            float: right;
+            margin-left: 10px;
+        }
+        .product-info {
+            font-size: 12px;
+            line-height: 1.3;
+        }
+        .product-name {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .best-before {
+            font-size: 12px;
+            color: #333;
+            margin-top: 5px;
+        }
+        .qr-instruction {
+            font-size: 8px;
+            color: #666;
+            text-align: center;
+            margin-top: 5px;
+        }
+        .date-info {
+            font-size: 10px;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4 no-print">
+        <div class="row">
+            <div class="col-12">
+                <h2>Custom etikett</h2>
+                <p class="text-muted">Etikett för {{ custom_label.name }}</p>
+                <div class="mb-3">
+                    <button onclick="window.print()" class="btn btn-primary">
+                        <i data-feather="printer" class="me-2"></i>
+                        Skriv ut etikett
+                    </button>
+                    <a href="{{ url_for('skapa_etikett') }}" class="btn btn-secondary">
+                        <i data-feather="edit" class="me-2"></i>
+                        Skapa ny etikett
+                    </a>
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                        <i data-feather="arrow-left" class="me-2"></i>
+                        Tillbaka
+                    </a>
+                </div>
+                
+                <div class="alert alert-info">
+                    <i data-feather="info" class="me-2"></i>
+                    QR-kod skapad för: <strong>{{ custom_label.link }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="print-label">
+        <div class="product-info">
+            <div class="product-name">{{ custom_label.name }}</div>
+            
+            <img src="{{ url_for('static', filename='qr/' + custom_label.qr_filename) }}" 
+                 alt="QR-kod till instruktioner" class="qr-code">
+            
+            <div class="best-before">
+                <strong>Bäst före:</strong> {{ custom_label.best_before }}
+            </div>
+            
+            <div class="date-info">
+                Skapad: {{ current_date }}
+            </div>
+            
+            <div class="qr-instruction">
+                Scan QR för instruktioner
+            </div>
+        </div>
+    </div>
+
+    <script>
+        feather.replace();
+    </script>
+</body>
+</html>

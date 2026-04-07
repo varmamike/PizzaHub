@@ -1,0 +1,76 @@
+python - <<'PY'
+from pathlib import Path
+import re
+
+p = Path("app.py")
+txt = p.read_text(encoding="utf-8")
+
+# 1) Import
+import_line = "from personalliggare_clock import personalliggare_clock_bp\n"
+if import_line not in txt:
+    # lägg import nära andra imports
+    lines = txt.splitlines(True)
+    out = []
+    inserted = False
+    for line in lines:
+        out.append(line)
+        if (not inserted) and ("from flask" in line or "import Flask" in line):
+            out.append(import_line)
+            inserted = True
+    if not inserted:
+        out.insert(0, import_line)
+    txt = "".join(out)
+
+# 2) Register blueprint efter app = Flask(...)
+register_line = "app.register_blueprint(personalliggare_clock_bp)\n"
+if register_line not in txt:
+    lines = txt.splitlines(True)
+    out = []
+    inserted = False
+    for line in lines:
+        out.append(line)
+        if (not inserted) and ("app = Flask" in line):
+            out.append(register_line)
+            inserted = True
+    txt = "".join(out)
+
+# 3) Lägg in knapp/länk i Kök/iPad-vyn
+# Vi gör en "best-effort" patch: om det finns en HTML-sträng som innehåller '/kitchen' sida med knappar,
+# så stoppar vi in en länk till /kitchen/liggare.
+# Om vi inte hittar nåt, gör vi inget (men sidan fungerar ändå via direktlänk).
+
+link_snippet = '\n<div style="margin:10px 0;"><a href="/kitchen/liggare" style="display:inline-block;padding:10px 12px;border:1px solid #ccc;border-radius:10px;background:#fff;">🕒 Personalliggare (IN/UT)</a></div>\n'
+
+if "/kitchen/liggare" not in txt:
+    # Försök 1: hitta en kitchen-template/inline html där det finns "Kök (iPad)" eller "/kitchen"
+    candidates = [
+        "Kök (iPad)",
+        "Kök/iPad",
+        "/kitchen",
+        "kitchen",
+    ]
+    found = False
+    for c in candidates:
+        idx = txt.find(c)
+        if idx != -1:
+            # försök lägga in efter första förekomsten av en tydlig container/box/div
+            # enkel strategi: om vi hittar "</h1>" efter idx, lägg direkt efter det.
+            h1_end = txt.find("</h1>", idx)
+            if h1_end != -1:
+                insert_at = h1_end + len("</h1>")
+                txt = txt[:insert_at] + link_snippet + txt[insert_at:]
+                found = True
+                break
+    # Försök 2: om inte hittat, lägg in på dashboard (fallback)
+    if not found:
+        d_idx = txt.find("Dashboard")
+        if d_idx != -1:
+            # lägg in nära dashboard html
+            txt = txt.replace("Dashboard", "Dashboard", 1)  # no-op, bara för att ha en punkt
+            # lägg i början av filen som sista fallback? Nej.
+        # Vi gör inget om vi inte kan patcha säkert.
+
+p.write_text(txt, encoding="utf-8")
+print("✅ Klar: personalliggare IN/UT inkopplad. Knapp i Kök/iPad patchad om den gick att hitta.")
+print("➡️ Öppna /kitchen/liggare för att testa.")
+PY

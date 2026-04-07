@@ -1,0 +1,14 @@
+{
+  "type": "base",
+  "category": "base",
+  "name": "Pizzadeg 270g",
+  "yields": 1,
+  "ingredients": [
+    { "key": "vetemjol_kg", "qty": 160.5, "unit": "g" },
+    { "key": "vatten_kg", "qty": 104.0, "unit": "g" },
+    { "key": "salt_kg", "qty": 2.84, "unit": "g" },
+    { "key": "jast_kg", "qty": 0.52, "unit": "g" },
+    { "key": "olivolja_biodynamisk_demeter_kg", "qty": 2.20, "unit": "g" }
+  ],
+  "notes": "Låst standarddeg 270g. Vatten räknas i vikt men 0 kr."
+}

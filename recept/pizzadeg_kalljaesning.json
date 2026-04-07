@@ -1,0 +1,12 @@
+{
+  "namn": "Pizzadeg (kalljäsning)",
+  "portioner": 4,
+  "ingredienser": [
+    {"namn": "Vetemjöl", "mängd": 600, "enhet": "g"},
+    {"namn": "Vatten", "mängd": 400, "enhet": "ml"},
+    {"namn": "Färsk jäst", "mängd": 20, "enhet": "g"},
+    {"namn": "Salt", "mängd": 15, "enhet": "g"},
+    {"namn": "Olivolja", "mängd": 20, "enhet": "ml"}
+  ],
+  "instruktioner": "Blanda alla ingredienser och knåda i 10 minuter. Låt jäsa kallt i kylskåp i 24 timmar innan bakning."
+}

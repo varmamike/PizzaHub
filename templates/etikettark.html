@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Etikettark – QR-koder</title>
+  <style>
+    body { font-family: sans-serif; padding: 2rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 2rem; }
+    .etikett {
+      border: 1px solid #aaa;
+      padding: 1rem;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+    img { width: 100px; height: 100px; }
+    h2 { font-size: 1rem; margin: 0.5rem 0; }
+    @media print {
+      body { padding: 0; }
+      .etikett { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Etikettark – QR-koder för pizzor</h1>
+  <div class="grid">
+    {% for pizza in pizzor %}
+      <div class="etikett">
+        <h2>{{ pizza.namn }}</h2>
+        <img src="/{{ pizza.qr_path }}" alt="QR för {{ pizza.namn }}">
+      </div>
+    {% endfor %}
+  </div>
+</body>
+</html>

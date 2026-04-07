@@ -1,0 +1,29 @@
+{
+  "type": "pizza",
+  "category": "pizza",
+  "name": "Pizza Margarita",
+  "yields": 1,
+  "ingredients": [
+    {
+      "key": "pizzadeg_270g",
+      "qty": 1,
+      "unit": "st"
+    },
+    {
+      "key": "pizzasas_kg",
+      "qty": 50,
+      "unit": "g"
+    },
+    {
+      "key": "humlanost_kg",
+      "qty": 93.75,
+      "unit": "g"
+    },
+    {
+      "key": "oregano_kg",
+      "qty": 0.5,
+      "unit": "g"
+    }
+  ],
+  "notes": "Låst recept."
+}

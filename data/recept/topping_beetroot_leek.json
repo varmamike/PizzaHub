@@ -1,0 +1,42 @@
+{
+  "type": "base",
+  "category": "topping",
+  "name": "Topping Beetroot & Leek (batch)",
+  "yields": 21.85,
+  "unit": "kg",
+  "ingredients": [
+    {
+      "key": "rodbeta_kg",
+      "qty": 25.0,
+      "unit": "kg",
+      "notes": "Köp-vikt. 20% svinn. 20 kg skalad. 25% ugnförlust."
+    },
+    {
+      "key": "purjolok_kg",
+      "qty": 8.0,
+      "unit": "kg",
+      "notes": "Köp-vikt. 25% svinn. 6 kg rensad, rå."
+    },
+    {
+      "key": "rapsolja_kg",
+      "qty": 0.3,
+      "unit": "kg"
+    },
+    {
+      "key": "salt_kg",
+      "qty": 0.3,
+      "unit": "kg"
+    },
+    {
+      "key": "rosmarin_kg",
+      "qty": 0.15,
+      "unit": "kg"
+    },
+    {
+      "key": "svartpeppar_kg",
+      "qty": 0.1,
+      "unit": "kg"
+    }
+  ],
+  "notes": "Process: ugnsbaka rödbeta 200°C ca 20 min med olja/salt/rosmarin/peppar, kyl. Blanda med rå purjolök."
+}

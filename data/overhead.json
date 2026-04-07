@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "pizzas_per_month": 8000,
+  "items": [
+    {"name": "Hyra", "monthly_sek": 0},
+    {"name": "Lön", "monthly_sek": 0},
+    {"name": "Arbetsgivaravgifter", "monthly_sek": 0},
+    {"name": "Försäkringar", "monthly_sek": 0},
+    {"name": "Transport", "monthly_sek": 0},
+    {"name": "Energi", "monthly_sek": 0},
+    {"name": "Lageromkostnad", "monthly_sek": 0},
+    {"name": "Övrigt", "monthly_sek": 0}
+  ],
+  "notes": "Overhead är avstängd tills riktiga siffror matas in av Mike."
+}

@@ -1,0 +1,58 @@
+{
+  "namn": "Pizza Hot Potato",
+  "portioner": 1,
+  "ingredienser": [
+    {
+      "namn": "Pizzadeg",
+      "mängd": 250,
+      "enhet": "g",
+      "pris_per_enhet": 0.004
+    },
+    {
+      "namn": "Tomatsås",
+      "mängd": 90,
+      "enhet": "g",
+      "pris_per_enhet": 0.006
+    },
+    {
+      "namn": "Mozzarella",
+      "mängd": 50,
+      "enhet": "g",
+      "pris_per_enhet": 0.015
+    },
+    {
+      "namn": "Rödlök",
+      "mängd": 20,
+      "enhet": "g",
+      "pris_per_enhet": 0.01
+    },
+    {
+      "namn": "Potatis",
+      "mängd": 60,
+      "enhet": "g",
+      "pris_per_enhet": 0.005
+    },
+    {
+      "namn": "Kale",
+      "mängd": 15,
+      "enhet": "g",
+      "pris_per_enhet": 0.02
+    },
+    {
+      "namn": "Chiliolja",
+      "mängd": 5,
+      "enhet": "ml",
+      "pris_per_enhet": 0.03
+    }
+  ],
+  "instruktioner": [
+    "Bred tomatsås på pizzabotten.",
+    "Skär potatis i tunna skivor.",
+    "Fördela mozzarella, rödlök och potatis.",
+    "Grädda vid 250°C i 8–10 minuter.",
+    "Lägg på kale och droppa över chiliolja."
+  ],
+  "type": "pizza",
+  "category": "pizza",
+  "name": "Pizza Hot Potato"
+}

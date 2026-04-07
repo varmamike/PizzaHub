@@ -1,0 +1,159 @@
+{
+  "ingredients": [
+    {
+      "id": 1,
+      "name": "Pizzadeg",
+      "unit": "g",
+      "stock": 50000,
+      "min_stock": 10000,
+      "created_at": "2025-01-15T10:30:00",
+      "updated_at": "2025-07-17T11:52:00"
+    },
+    {
+      "id": 2,
+      "name": "Tomatsås",
+      "unit": "g",
+      "stock": 30000,
+      "min_stock": 5000,
+      "created_at": "2025-01-15T10:32:00",
+      "updated_at": "2025-07-17T11:52:00"
+    },
+    {
+      "id": 3,
+      "name": "Mozzarella",
+      "unit": "g",
+      "stock": 20000,
+      "min_stock": 3000,
+      "created_at": "2025-01-15T10:35:00",
+      "updated_at": "2025-07-17T11:52:00"
+    },
+    {
+      "id": 4,
+      "name": "Rödlök",
+      "unit": "g",
+      "stock": 4000,
+      "min_stock": 500,
+      "created_at": "2025-01-15T10:40:00",
+      "updated_at": "2025-07-17T11:52:00"
+    },
+    {
+      "id": 5,
+      "name": "Potatis",
+      "unit": "g",
+      "stock": 6000,
+      "min_stock": 1000,
+      "created_at": "2025-01-15T10:45:00",
+      "updated_at": "2025-07-17T11:52:00"
+    },
+    {
+      "id": 6,
+      "name": "Kale",
+      "unit": "g",
+      "stock": 2000,
+      "min_stock": 300,
+      "created_at": "2025-01-15T10:50:00",
+      "updated_at": "2025-07-17T11:52:00"
+    },
+    {
+      "id": 7,
+      "name": "Chiliolja",
+      "unit": "ml",
+      "stock": 1000,
+      "min_stock": 200,
+      "created_at": "2025-01-15T11:00:00",
+      "updated_at": "2025-07-17T11:52:00"
+    },
+    {
+      "id": 8,
+      "name": "Rödbetor",
+      "unit": "g",
+      "stock": 5000,
+      "min_stock": 800,
+      "created_at": "2025-01-15T11:05:00",
+      "updated_at": "2025-07-17T11:52:00"
+    },
+    {
+      "id": 9,
+      "name": "Purjolök",
+      "unit": "g",
+      "stock": 3000,
+      "min_stock": 400,
+      "created_at": "2025-01-15T11:10:00",
+      "updated_at": "2025-07-17T11:52:00"
+    },
+    {
+      "id": 10,
+      "name": "Getost",
+      "unit": "g",
+      "stock": 1500,
+      "min_stock": 300,
+      "created_at": "2025-01-15T11:15:00",
+      "updated_at": "2025-07-17T11:52:00"
+    },
+    {
+      "id": 11,
+      "name": "Morötter",
+      "unit": "g",
+      "stock": 4000,
+      "min_stock": 600,
+      "created_at": "2025-01-15T11:20:00",
+      "updated_at": "2025-07-17T11:52:00"
+    },
+    {
+      "id": 12,
+      "name": "Lök",
+      "unit": "g",
+      "stock": 3000,
+      "min_stock": 500,
+      "created_at": "2025-01-15T11:25:00",
+      "updated_at": "2025-07-17T11:52:00"
+    },
+    {
+      "id": 13,
+      "name": "Paprika",
+      "unit": "g",
+      "stock": 2500,
+      "min_stock": 400,
+      "created_at": "2025-01-15T11:30:00",
+      "updated_at": "2025-07-17T11:52:00"
+    }
+  ],
+  "finished_pizzas": [
+    {
+      "id": 1,
+      "name": "Margarita",
+      "stock": 100,
+      "min_stock": 20,
+      "created_at": "2025-07-17T11:52:00",
+      "updated_at": "2025-07-17T11:52:00"
+    },
+    {
+      "id": 2,
+      "name": "Hot Potato",
+      "stock": 75,
+      "min_stock": 15,
+      "created_at": "2025-07-17T11:52:00",
+      "updated_at": "2025-07-17T11:52:00"
+    },
+    {
+      "id": 3,
+      "name": "Beetroot & Leek",
+      "stock": 60,
+      "min_stock": 15,
+      "created_at": "2025-07-17T11:52:00",
+      "updated_at": "2025-07-17T11:52:00"
+    },
+    {
+      "id": 4,
+      "name": "Carrot & Onion",
+      "stock": 80,
+      "min_stock": 15,
+      "created_at": "2025-07-17T11:52:00",
+      "updated_at": "2025-07-17T11:52:00"
+    }
+  ],
+  "next_id": 14,
+  "pizzas": {
+    "Pizza Margarita": -1.0
+  }
+}

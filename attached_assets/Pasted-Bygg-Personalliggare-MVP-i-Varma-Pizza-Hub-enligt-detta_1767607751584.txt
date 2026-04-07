@@ -1,0 +1,40 @@
+Bygg Personalliggare MVP i Varma Pizza Hub enligt detta flöde. Ingen kod i svar, bara implementera och bekräfta vad som är gjort samt vilka länkar som finns.
+
+1) Kök/iPad – Personalliggare
+	•	Lägg en tydlig knapp i Kök/iPad: “🧾 Personalliggare”.
+	•	Sida visar:
+	•	Fält: Namn (valfritt men rekommenderat), Personnummer (obligatoriskt), Signatur (obligatoriskt), Kommentar (valfritt)
+	•	Knapp: “✅ STÄMPLA IN”
+	•	Knapp: “⏹️ STÄMPLA UT”
+	•	Efter IN/UT: visa bekräftelse i mänskligt format: “IN registrerad 2026-01-05 09:57” (inte ISO).
+	•	Visa “Dagens stämplingar” i en lista: namn + maskat personnummer (visa bara ****1234 i UI), IN-tid, UT-tid, och status (Pågående om ingen UT).
+
+2) Lagring
+	•	Spara varje händelse i en loggfil (t.ex. data/personalliggare.jsonl).
+	•	Varje rad = JSON med: ts (ISO), action (“IN”/“UT”), namn, personnummer_fullt (sparas), personnummer_maskat (för UI), signatur, kommentar, device_id (om möjligt), och created_by_role (“kitchen”).
+
+3) Regler / validering
+	•	Blockera “IN” om personen redan är IN och saknar UT (visa tydligt fel: “Du är redan instämplad”).
+	•	Blockera “UT” om det saknas aktiv IN (visa fel: “Ingen aktiv instämpling hittades”).
+
+4) Ledning – rapport & export
+	•	Under Ledning (endast Michael + Daniel) lägg: “🧾 Personalliggare – rapport”.
+	•	Rapportvy:
+	•	Datum från/till
+	•	Filter per personnummer (eller lista med val)
+	•	Visar total arbetad tid (timmar + minuter) för vald period
+	•	Visar tabell med varje pass: Datum, IN, UT, tid, namn, personnummer (fullt i ledning), sign IN/UT.
+	•	Exportknapp: “Exportera CSV”.
+	•	CSV-kolumner: personnummer, namn, in_tid, ut_tid, arbetade_minuter, arbetade_timmar, sign_in, sign_out, kommentar.
+
+5) Tid / format
+	•	All lagring får vara ISO i filen, men all visning i UI ska vara “YYYY-MM-DD HH:MM” i Europe/Stockholm.
+
+6) i18n
+	•	UI-texter ska gå via i18n-nycklar (SV/EN/TH) så personalliggaren blir flerspråkig med flaggorna. Personnummer och tider ska inte översättas.
+
+7) Säkerhet
+	•	Personnummer ska vara maskat i kökslistor (visa bara sista 4).
+	•	Endast Michael & Daniel får se fulla personnummer och export.
+
+Bekräfta när klart: vilka URL:er finns, och en snabb testlista (“Gör IN → kontrollera listan → gör UT → rapport i ledning → export CSV”).

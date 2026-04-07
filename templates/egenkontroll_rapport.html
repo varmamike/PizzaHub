@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Egenkontroll – Rapporter</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#f6f8f7;color:#111}
+    header{background:#217A4A;color:#fff;padding:16px 18px}
+    h1{margin:0;font-size:20px}
+    .wrap{max-width:1100px;margin:0 auto;padding:16px}
+    .card{background:#fff;border:1px solid #e6ece8;border-radius:12px;padding:14px;margin:12px 0}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef6f1;margin-right:8px;margin-bottom:8px}
+    .ok{background:#e9f7ef}
+    .bad{background:#fff0f0}
+    table{width:100%;border-collapse:collapse}
+    th,td{border-bottom:1px solid #eef2ef;padding:10px;vertical-align:top;text-align:left}
+    .muted{color:#4b5563}
+    a{color:#217A4A;font-weight:700;text-decoration:none}
+  </style>
+</head>
+<body>
+<header>
+  <h1>📊 Egenkontroll – Rapporter</h1>
+  <div class="muted" style="color:#d7f3e3;margin-top:6px">
+    Pass krävs: {% for p in passes %}<span class="pill">{{ p }}</span>{% endfor %}
+    • <a href="/egenkontroll/passes" style="color:#fff;text-decoration:underline">Ändra passlista</a>
+  </div>
+</header>
+
+<div class="wrap">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for cat, msg in messages %}
+        <div class="card">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="card" style="display:flex;gap:20px;flex-wrap:wrap;">
+    <a href="/">← Tillbaka till dashboard</a>
+    <a href="/ledning/personalliggare">🧾 Personalliggare</a>
+    <a href="/ledning/personal">👥 Personlista</a>
+  </div>
+
+  {% if not summary %}
+    <div class="card"><div class="muted">Inga egenkontroller loggade ännu.</div></div>
+  {% endif %}
+
+  {% for day in summary %}
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div>
+          <strong>{{ day.date }}</strong>
+          {% if day.is_complete %}
+            <span class="pill ok">✅ Dag klar</span>
+          {% else %}
+            <span class="pill bad">⚠️ Saknar: {{ day.missing|join(", ") }}</span>
+          {% endif %}
+        </div>
+        <div class="muted">Ifyllda: {{ day.done|join(", ") }}</div>
+      </div>
+
+      <div style="margin-top:10px;overflow:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Pass</th>
+              <th>Signerat av</th>
+              <th>Kyl</th>
+              <th>Frys</th>
+              <th>Städ / Hygien</th>
+              <th>Kommentar</th>
+              <th>Tid</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in day.rows %}
+              <tr>
+                <td><strong>{{ r.pass }}</strong></td>
+                <td>{{ r.signer }}</td>
+                <td>{{ r.kyl_ok }} {% if r.kyl_temp %} ({{ r.kyl_temp }}°C){% endif %}</td>
+                <td>{{ r.frys_ok }} {% if r.frys_temp %} ({{ r.frys_temp }}°C){% endif %}</td>
+                <td>{{ r.stad_ok }} / {{ r.hygien_ok }}</td>
+                <td>{{ r.comment }}</td>
+                <td class="muted">{{ r.ts }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+</body>
+</html>

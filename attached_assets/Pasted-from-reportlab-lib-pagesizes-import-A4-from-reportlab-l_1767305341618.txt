@@ -1,0 +1,143 @@
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.units import cm
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+from reportlab.lib import colors
+from datetime import datetime
+import os
+import json
+import csv
+
+EXPORT_DIR = "exports"
+RECEPT_DIR = "data/recept"
+PRICES = "data/prices.csv"
+
+EXCLUDE_PIZZAS = {"Biodynamic Giardiniera"}
+EXCLUDE_PREFIX = ("Pizzadeg",)
+
+def load_prices():
+    out = {}
+    with open(PRICES, encoding="utf-8") as f:
+        r = csv.DictReader(f)
+        for row in r:
+            out[row["ingredient"]] = float(row["price_per_unit"])
+    return out
+
+def load_json(p):
+    with open(p, encoding="utf-8") as f:
+        return json.load(f)
+
+def list_recipes():
+    return [
+        os.path.join(RECEPT_DIR, f)
+        for f in os.listdir(RECEPT_DIR)
+        if f.endswith(".json")
+    ]
+
+def calc_cost(recipe, prices, index):
+    total = 0
+    rows = []
+
+    for ing in recipe.get("ingredients", []):
+        name = ing.get("name") or ing.get("key")
+        qty = ing.get("qty") or ing.get("amount")
+        unit = ing.get("unit")
+
+        if name in index:
+            sub = load_json(index[name])
+            sub_total, sub_rows = calc_cost(sub, prices, index)
+            total += sub_total
+            rows.extend(sub_rows)
+            continue
+
+        price = prices[name]
+        if unit == "g":
+            cost = qty / 1000 * price
+        else:
+            cost = qty * price
+
+        total += cost
+        rows.append((name, qty, unit, round(cost, 2)))
+
+    return total, rows
+
+def main():
+    os.makedirs(EXPORT_DIR, exist_ok=True)
+
+    prices = load_prices()
+    recipes = list_recipes()
+    index = {}
+
+    for r in recipes:
+        d = load_json(r)
+        name = d.get("name") or os.path.splitext(os.path.basename(r))[0]
+        index[name] = r
+
+    pizzas = []
+
+    for r in recipes:
+        d = load_json(r)
+        name = d.get("name") or os.path.splitext(os.path.basename(r))[0]
+
+        if name in EXCLUDE_PIZZAS or name.startswith(EXCLUDE_PREFIX):
+            continue
+        if d.get("type") != "pizza":
+            continue
+
+        total, rows = calc_cost(d, prices, index)
+        pizzas.append((name, total, rows))
+
+    pizzas.sort(key=lambda x: x[0])
+
+    # --- PDF ---
+    today = datetime.now().strftime("%Y-%m-%d")
+    pdf_path = f"{EXPORT_DIR}/pizza_costs_{today}.pdf"
+
+    doc = SimpleDocTemplate(pdf_path, pagesize=A4,
+                            rightMargin=2*cm,leftMargin=2*cm,
+                            topMargin=2*cm,bottomMargin=2*cm)
+
+    styles = getSampleStyleSheet()
+    story = []
+
+    story.append(Paragraph("🍕 Varma Pizza Hub – Kostnadsöversikt (råvaror)", styles["Title"]))
+    story.append(Paragraph(f"Datum: {today}", styles["Normal"]))
+    story.append(Spacer(1, 12))
+
+    summary = [["Pizza", "Råvarukostnad (kr)"]]
+    for name, total, _ in pizzas:
+        summary.append([name, f"{total:.2f}"])
+
+    avg = sum(p[1] for p in pizzas) / len(pizzas)
+    summary.append(["Genomsnitt", f"{avg:.2f}"])
+
+    table = Table(summary, hAlign="LEFT")
+    table.setStyle(TableStyle([
+        ('GRID', (0,0), (-1,-1), 0.5, colors.grey),
+        ('BACKGROUND', (0,0), (-1,0), colors.lightgrey),
+        ('FONT', (0,0), (-1,0), 'Helvetica-Bold'),
+    ]))
+    story.append(table)
+    story.append(Spacer(1, 20))
+
+    for name, total, rows in pizzas:
+        story.append(Paragraph(name, styles["Heading2"]))
+        t = [["Ingrediens", "Kostnad (kr)"]]
+        for r in rows:
+            t.append([r[0], f"{r[3]:.2f}"])
+        t.append(["Totalt", f"{total:.2f}"])
+
+        tbl = Table(t, colWidths=[10*cm, 3*cm])
+        tbl.setStyle(TableStyle([
+            ('GRID', (0,0), (-1,-1), 0.5, colors.grey),
+            ('BACKGROUND', (0,0), (-1,0), colors.whitesmoke),
+        ]))
+        story.append(tbl)
+        story.append(Spacer(1, 12))
+
+    doc.build(story)
+    print("✅ PDF skapad:", pdf_path)
+
+
+if __name__ == "__main__":
+    main()

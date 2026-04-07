@@ -1,0 +1,42 @@
+{
+  "name": "Carrot & Onion",
+  "type": "pizza",
+  "category": "pizza",
+  "ingredients": [
+    {
+      "name": "Pizzadeg 270g",
+      "amount": 1,
+      "unit": "st"
+    },
+    {
+      "name": "tomatsas_kg",
+      "amount": 80,
+      "unit": "g"
+    },
+    {
+      "name": "mozzarella_kg",
+      "amount": 120,
+      "unit": "g"
+    },
+    {
+      "name": "morot_kg",
+      "amount": 120,
+      "unit": "g"
+    },
+    {
+      "name": "gul_lok_kg",
+      "amount": 60,
+      "unit": "g"
+    },
+    {
+      "name": "olivolja_l",
+      "amount": 10,
+      "unit": "g"
+    },
+    {
+      "name": "salt_kg",
+      "amount": 2,
+      "unit": "g"
+    }
+  ]
+}

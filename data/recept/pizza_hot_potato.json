@@ -1,0 +1,39 @@
+{
+  "type": "pizza",
+  "category": "pizza",
+  "name": "Pizza Hot Potato",
+  "yields": 1,
+  "ingredients": [
+    {
+      "key": "pizzadeg_270g",
+      "qty": 1,
+      "unit": "st"
+    },
+    {
+      "key": "pizzasas_kg",
+      "qty": 50,
+      "unit": "g"
+    },
+    {
+      "key": "humlanost_kg",
+      "qty": 44,
+      "unit": "g"
+    },
+    {
+      "key": "getost_kg",
+      "qty": 38,
+      "unit": "g"
+    },
+    {
+      "key": "topping_hot_potato",
+      "qty": 82,
+      "unit": "g"
+    },
+    {
+      "key": "paprika_chiliolja",
+      "qty": 20,
+      "unit": "g"
+    }
+  ],
+  "notes": "82 g topping + 20 g paprika–chiliolja per pizza."
+}

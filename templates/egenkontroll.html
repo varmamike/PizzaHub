@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Egenkontroll (pass) – PizzaHub</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='i18n.js') }}"></script>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#f6f8f7;color:#111}
+    header{background:#217A4A;color:#fff;padding:16px 18px}
+    h1{margin:0;font-size:20px}
+    .wrap{max-width:900px;margin:0 auto;padding:16px}
+    .card{background:#fff;border:1px solid #e6ece8;border-radius:12px;padding:14px;margin:12px 0}
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    label{font-weight:600}
+    input,select,textarea,button{font-size:18px}
+    input,select,textarea{width:100%;padding:12px;border:1px solid #cfd8d3;border-radius:10px;box-sizing:border-box}
+    textarea{min-height:90px}
+    .col{flex:1;min-width:220px}
+    .btn{background:#217A4A;border:none;color:#fff;padding:14px 16px;border-radius:12px;font-weight:700;width:100%;cursor:pointer}
+    .btn:active{transform:scale(0.99)}
+    .muted{color:#4b5563}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef6f1;margin-right:8px;margin-bottom:8px}
+    .ok{background:#e9f7ef}
+    .bad{background:#fff0f0}
+    .flash{border-radius:10px;padding:10px 12px;margin:10px 0}
+    .flash.success{background:#e9f7ef;border:1px solid #bfe6cd}
+    .flash.error{background:#fff0f0;border:1px solid #f3b3b3}
+    a{color:#217A4A;text-decoration:none;font-weight:600}
+  </style>
+</head>
+<body>
+<header>
+  <h1>🌡️ <span data-i18n="egenkontroll.title">Egenkontroll (HACCP)</span> – {{ today }}</h1>
+  <div class="muted" style="color:#d7f3e3;margin-top:6px">Välj pass, fyll i, tryck "Klar & signera". Sparas och kan inte ändras.</div>
+</header>
+
+<div class="wrap">
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for cat, msg in messages %}
+        <div class="flash {{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="card">
+    <div class="muted" style="margin-bottom:10px"><strong>Redan ifyllda pass idag:</strong></div>
+    {% if done %}
+      {% for p in done %}
+        <span class="pill ok">✔ {{ p }}</span>
+      {% endfor %}
+    {% else %}
+      <div class="muted">Inga ännu.</div>
+    {% endif %}
+  </div>
+
+  <form method="post" action="/egenkontroll/submit">
+    <div class="card">
+      <div class="row">
+        <div class="col">
+          <label data-i18n="egenkontroll.pass_label">Pass</label>
+          <select name="pass_name" required>
+            {% for p in passes %}
+              <option value="{{ p }}">{{ p }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col">
+          <label data-i18n="egenkontroll.signature">Namn (signering)</label>
+          <input name="signer" placeholder="Välj/skriv namn" required>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="col">
+          <label>Kyl – status</label>
+          <select name="kyl_ok">
+            <option value="ok" data-i18n="egenkontroll.ok">OK</option>
+            <option value="avvikelse">Avvikelse</option>
+          </select>
+        </div>
+        <div class="col">
+          <label data-i18n="egenkontroll.temperature">Kyl – temperatur (°C)</label>
+          <input name="kyl_temp" inputmode="decimal" placeholder="t.ex. 3.2">
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px">
+        <div class="col">
+          <label>Frys – status</label>
+          <select name="frys_ok">
+            <option value="ok" data-i18n="egenkontroll.ok">OK</option>
+            <option value="avvikelse">Avvikelse</option>
+          </select>
+        </div>
+        <div class="col">
+          <label>Frys – temperatur (°C)</label>
+          <input name="frys_temp" inputmode="decimal" placeholder="t.ex. -19.0">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="col">
+          <label data-i18n="egenkontroll.cleaning">Städning</label>
+          <select name="stad_ok">
+            <option value="ja">Ja</option>
+            <option value="nej">Nej (avvikelse)</option>
+          </select>
+        </div>
+        <div class="col">
+          <label data-i18n="egenkontroll.hygiene">Hygien</label>
+          <select name="hygien_ok">
+            <option value="ja">Ja</option>
+            <option value="nej">Nej (avvikelse)</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <label data-i18n="egenkontroll.notes">Kommentar (valfritt)</label>
+        <textarea name="comment" placeholder="t.ex. avvikelse/åtgärd"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <button class="btn" type="submit" data-i18n="egenkontroll.save">✔ Klar & signera</button>
+      <div class="muted" style="margin-top:10px">Tip: Ledning ser rapporter på <a href="/ledning">/ledning</a></div>
+    </div>
+  </form>
+
+  <div class="card" style="background:#eef6f1;border:2px solid #217A4A">
+    <div style="font-weight:700;margin-bottom:10px">🍕 <span data-i18n="kitchen.production">Produktion</span></div>
+    <a href="/produktion" style="display:inline-block;padding:14px 18px;border-radius:12px;background:#217A4A;color:#fff;font-weight:700;text-decoration:none" data-i18n="kitchen.register_production">Registrera produktion → lager</a>
+  </div>
+
+  <div class="card" style="background:#fdecea;border:2px solid #c0392b">
+    <div style="font-weight:700;margin-bottom:10px">🗑️ <span data-i18n="kitchen.waste">Svinn</span></div>
+    <a href="/svinn/kok" style="display:inline-block;padding:14px 18px;border-radius:12px;background:#c0392b;color:#fff;font-weight:700;text-decoration:none" data-i18n="kitchen.report_waste">Rapportera svinn</a>
+  </div>
+
+  <div class="card" style="background:#f5f5f5;border:2px solid #666">
+    <div style="font-weight:700;margin-bottom:10px">🕒 <span data-i18n="kitchen.staff_register">Personalliggare</span></div>
+    <a href="/kitchen/liggare" style="display:inline-block;padding:14px 18px;border-radius:12px;background:#666;color:#fff;font-weight:700;text-decoration:none" data-i18n="kitchen.clock_in_out">Stämpla IN/UT</a>
+  </div>
+
+  <div class="card">
+    <a href="/" data-i18n="kitchen.back_dashboard">← Tillbaka till dashboard</a>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,155 @@
+import csv, json, os
+from functools import lru_cache
+
+PRICES_CSV = "data/prices.csv"
+RECIPES_DIR = "data/recept"
+
+def _to_float(x, default=0.0):
+    try:
+        return float(str(x).replace(",", "."))
+    except:
+        return default
+
+@lru_cache(maxsize=1)
+def _load_prices():
+    """
+    Läser data/prices.csv med format:
+    ingredient,unit,price_per_unit,currency,updated_at
+    Ex: vetemjol_kg,kg,12.90,SEK,2025-12-27
+    """
+    prices = {}
+    if not os.path.exists(PRICES_CSV):
+        return prices
+    with open(PRICES_CSV, newline="", encoding="utf-8") as f:
+        r = csv.DictReader(f)
+        for row in r:
+            key = row["ingredient"].strip()
+            unit = row["unit"].strip().lower()  # kg, g, l, ml
+            price = _to_float(row["price_per_unit"])
+            prices[key] = {"unit": unit, "price": price}
+    return prices
+
+def _price_per_kg(ingredient_key: str) -> float:
+    """
+    Normaliserar pris till SEK/kg där det går.
+    Om ingredient är i liter behöver du redan ha normaliserat till kg i prices.csv (rekommenderat).
+    """
+    prices = _load_prices()
+    if ingredient_key not in prices:
+        return 0.0
+    unit = prices[ingredient_key]["unit"]
+    price = prices[ingredient_key]["price"]
+
+    if unit == "kg":
+        return price
+    if unit == "g":
+        return price * 1000.0
+
+    # Om du har kvar liter i prices.csv:
+    # Då bör du hellre lägga in *_kg i prices.csv.
+    # Vi returnerar 0 för att undvika felkostnad.
+    return 0.0
+
+def _load_recipe(filename: str) -> dict:
+    path = os.path.join(RECIPES_DIR, filename)
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+def _recipe_total_weight_g(recipe: dict) -> float:
+    """
+    Summerar total vikt i gram om receptet har ingredient-weights i gram.
+    Stödjer två vanliga format:
+    1) recipe["ingredients"] = [{"ingredient":"tomatsas", "amount_g":50}, ...]
+    2) recipe["ingredients"] = [{"key":"tomatsas", "qty":50, "unit":"g"}, ...]
+    """
+    total = 0.0
+    for ing in recipe.get("ingredients", []):
+        if "amount_g" in ing:
+            total += _to_float(ing["amount_g"])
+        elif "qty" in ing and ing.get("unit","").lower() in ("g","gram"):
+            total += _to_float(ing["qty"])
+        elif "qty" in ing and ing.get("unit","").lower() in ("kg","kilo"):
+            total += _to_float(ing["qty"]) * 1000.0
+    return total
+
+def _cost_from_ingredients(recipe: dict) -> float:
+    """
+    Räknar kostnad på ett recept utifrån ingredients i gram och prices.csv i SEK/kg.
+    Kräver att ingredient-key i receptet matchar prices.csv-ingredient.
+    """
+    cost = 0.0
+    for ing in recipe.get("ingredients", []):
+        # hitta key
+        key = ing.get("ingredient") or ing.get("key") or ing.get("name")
+        if not key:
+            continue
+
+        # hitta gram
+        grams = None
+        if "amount_g" in ing:
+            grams = _to_float(ing["amount_g"])
+        elif "qty" in ing:
+            u = ing.get("unit","").lower()
+            q = _to_float(ing["qty"])
+            if u in ("g","gram"):
+                grams = q
+            elif u in ("kg","kilo"):
+                grams = q * 1000.0
+
+        if grams is None:
+            continue
+
+        p_kg = _price_per_kg(str(key))
+        cost += (grams/1000.0) * p_kg
+    return cost
+
+# ===============================
+# OFFENTLIGA FUNKTIONER TILL SVINNMODULEN
+# ===============================
+
+def cost_per_pizza_sek(pizza_name: str) -> float:
+    """
+    Returnerar SEK per pizza baserat på receptfiler i data/recept.
+    Matchar på recipe["name"] == pizza_name eller på filnamn.
+    """
+    # Leta igenom alla recept och hitta rätt pizza
+    if not os.path.isdir(RECIPES_DIR):
+        return 0.0
+
+    for fn in os.listdir(RECIPES_DIR):
+        if not fn.endswith(".json"):
+            continue
+        r = _load_recipe(fn)
+
+        # matcha på namn eller på filnamn
+        if r.get("name") == pizza_name or fn.replace(".json","") == pizza_name:
+            # Om receptet är "pizza" och har ingredients i gram:
+            return _cost_from_ingredients(r)
+
+    return 0.0
+
+def cost_per_gram_component_sek(component_name: str) -> float:
+    """
+    Returnerar SEK per gram för en komponent (t.ex. Tomatsås, topping, pesto, olja).
+    Kräver att komponentreceptet finns som json i data/recept och har en totalvikt.
+    """
+    if not os.path.isdir(RECIPES_DIR):
+        return 0.0
+
+    for fn in os.listdir(RECIPES_DIR):
+        if not fn.endswith(".json"):
+            continue
+        r = _load_recipe(fn)
+        if r.get("name") == component_name or fn.replace(".json","") == component_name:
+            total_g = r.get("yield_g")
+            if total_g is None:
+                total_g = _recipe_total_weight_g(r)
+
+            total_g = _to_float(total_g)
+            if total_g <= 0:
+                return 0.0
+
+            total_cost = _cost_from_ingredients(r)
+            return total_cost / total_g
+
+    return 0.0

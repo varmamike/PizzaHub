@@ -1,0 +1,111 @@
+import os, csv
+from datetime import datetime, date
+from flask import render_template, request, redirect, url_for
+
+SVINN_CSV = "data/svinn_logg.csv"
+
+SVINN_ITEMS = [
+    # Pizzor
+    "Pizza Bottnar med Tomatsås",
+    "Pizza Margarita",
+    "Pizza Carrot Onion",
+    "Pizza Hot Potato",
+    "Pizza Beetroot Leek",
+    # Komponenter
+    "Pizzadeg 270g",
+    "Tomatsås",
+    "Spenatpesto",
+    "Paprika–Chiliolja (Hot Potato)",
+    "Hot Potato topping",
+    "Carrot Onion topping",
+    "Beetroot Leek topping",
+]
+
+def _ensure_svinn_csv():
+    os.makedirs("data", exist_ok=True)
+    if not os.path.exists(SVINN_CSV):
+        with open(SVINN_CSV, "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            w.writerow(["timestamp","date","item","qty","unit","reason","comment","cost_sek"])
+
+def _read_recent_svinn(n=20):
+    _ensure_svinn_csv()
+    rows = []
+    with open(SVINN_CSV, "r", newline="", encoding="utf-8") as f:
+        r = csv.DictReader(f)
+        for row in r:
+            rows.append(row)
+    rows = rows[-n:][::-1]
+    # snygga tal
+    for x in rows:
+        try:
+            x["cost_sek"] = f'{float(x["cost_sek"]):.2f}'.replace(".", ",")
+        except:
+            pass
+    return rows
+
+def _to_grams(qty, unit):
+    qty = float(qty)
+    if unit == "g":
+        return qty
+    if unit == "kg":
+        return qty * 1000.0
+    return None  # pcs
+
+def _estimate_cost_for_item(item_name, qty, unit):
+    """
+    Här kopplar vi till din befintliga kostnadslogik.
+    Minsta hållbara start: om unit=pcs (pizzor) → kostnad per pizza,
+    annars (g/kg) → kostnad per gram för komponenten om den finns.
+    """
+    # 1) Pizzor (pcs)
+    if unit == "pcs":
+        # TODO: byt till din riktiga funktion som ger kostnad per pizza från recept+prices.csv
+        # Exempel: cost_utils.cost_per_pizza(item_name)
+        try:
+            from cost_utils import cost_per_pizza_sek  # om du har/kan lägga till
+            return float(qty) * float(cost_per_pizza_sek(item_name))
+        except Exception:
+            return 0.0
+
+    # 2) Gram/Kg (komponent)
+    grams = _to_grams(qty, unit)
+    if grams is None:
+        return 0.0
+
+    # TODO: byt till din riktiga funktion som ger kostnad per gram för en komponent (topping/sås/olja)
+    try:
+        from cost_utils import cost_per_gram_component_sek
+        return float(grams) * float(cost_per_gram_component_sek(item_name))
+    except Exception:
+        return 0.0
+
+@app.route("/svinn", methods=["GET", "POST"])
+def svinn():
+    _ensure_svinn_csv()
+    msg = ""
+
+    if request.method == "POST":
+        d = request.form.get("date") or str(date.today())
+        item = request.form["item"]
+        qty = request.form["qty"]
+        unit = request.form["unit"]
+        reason = request.form["reason"]
+        comment = request.form.get("comment","").strip()
+
+        cost = _estimate_cost_for_item(item, qty, unit)
+
+        ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        with open(SVINN_CSV, "a", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            w.writerow([ts, d, item, qty, unit, reason, comment, f"{cost:.2f}"])
+
+        msg = "Sparat."
+
+    return render_template(
+        "svinn.html",
+        today=str(date.today()),
+        items=SVINN_ITEMS,
+        recent=_read_recent_svinn(20),
+        msg=msg
+    )

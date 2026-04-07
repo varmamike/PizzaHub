@@ -1,0 +1,54 @@
+{
+  "vetemj\u00f6l": {
+    "pris": 13.5,
+    "enhet": "kr/kg"
+  },
+  "tomats\u00e5s": {
+    "pris": 25.0,
+    "enhet": "kr/kg"
+  },
+  "ost": {
+    "pris": 90.0,
+    "enhet": "kr/kg"
+  },
+  "potatis": {
+    "pris": 15.0,
+    "enhet": "kr/kg"
+  },
+  "kale": {
+    "pris": 45.0,
+    "enhet": "kr/kg"
+  },
+  "r\u00f6dbetor": {
+    "pris": 20.0,
+    "enhet": "kr/kg"
+  },
+  "purjol\u00f6k": {
+    "pris": 35.0,
+    "enhet": "kr/kg"
+  },
+  "mor\u00f6tter": {
+    "pris": 18.0,
+    "enhet": "kr/kg"
+  },
+  "gul_l\u00f6k": {
+    "pris": 16.0,
+    "enhet": "kr/kg"
+  },
+  "pepperoni": {
+    "pris": 95.0,
+    "enhet": "kr/kg"
+  },
+  "olivolja": {
+    "pris": 75.0,
+    "enhet": "kr/liter"
+  },
+  "salt": {
+    "pris": 8.0,
+    "enhet": "kr/kg"
+  },
+  "oregano": {
+    "pris": 120.0,
+    "enhet": "kr/kg"
+  }
+}

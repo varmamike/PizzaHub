@@ -1,0 +1,110 @@
+cd ~/workspace
+
+cat > patch_app_py_dashboard_egenkontroll.py <<'EOF'
+import re, sys, pathlib
+
+path = pathlib.Path("app.py")
+if not path.exists():
+    print("Hittar inte app.py i ~/workspace. Står du i rätt mapp?")
+    sys.exit(1)
+
+txt = path.read_text(encoding="utf-8")
+
+BLOCK = """
+<!-- ✅ EGENKONTROLL (AUTO-INSATT) -->
+<div style="margin:12px 0; border:1px solid #e6ece8; border-radius:12px; padding:14px; background:#fff;">
+  <div style="font-weight:800; margin-bottom:10px;">✅ Egenkontroll</div>
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <a href="/kitchen" style="display:inline-block; padding:12px 14px; border-radius:12px; background:#217A4A; color:#fff; font-weight:800; text-decoration:none;">
+      Kök (iPad) → Egenkontroll
+    </a>
+    <a href="/ledning" style="display:inline-block; padding:12px 14px; border-radius:12px; background:#0f5d33; color:#fff; font-weight:800; text-decoration:none;">
+      Ledning (du/Daniel) → Rapport
+    </a>
+    <a href="/egenkontroll/passes" style="display:inline-block; padding:12px 14px; border-radius:12px; background:#eef6f1; color:#217A4A; font-weight:800; text-decoration:none; border:1px solid #cfe6da;">
+      Ändra passlista
+    </a>
+  </div>
+  <div style="margin-top:8px; color:#4b5563;">
+    Köket fyller i per pass och signerar. Ledning ser rapport och kan ändra pass.
+  </div>
+</div>
+<!-- ✅ EGENKONTROLL (AUTO-INSATT) -->
+""".strip() + "\n"
+
+if "EGENKONTROLL (AUTO-INSATT)" in txt:
+    print("Redan insatt i app.py – inga ändringar.")
+    sys.exit(0)
+
+# Heuristik: dashboard inline-mall brukar ligga i render_template_string(""" ... """)
+# Vi försöker stoppa in blocket tidigt i just den HTML-strängen.
+# 1) Leta efter en render_template_string med ordet dashboard och "Visa recept" eller "Etikett".
+pattern = re.compile(
+    r"(render_template_string\(\s*(?:f)?\"\"\"[\s\S]*?(?:Visa\s+recept|Etikett|Pizza\s+Recept)[\s\S]*?\"\"\"\s*\))",
+    re.IGNORECASE
+)
+
+m = pattern.search(txt)
+if not m:
+    # Fallback: hitta första stora triple-quoted HTML med "Visa recept" / "Etikett"
+    pattern2 = re.compile(r"((?:f)?\"\"\"[\s\S]{400,}?(?:Visa\s+recept|Etikett)[\s\S]*?\"\"\")", re.IGNORECASE)
+    m2 = pattern2.search(txt)
+    if not m2:
+        print("Kunde inte hitta dashboard inline-mallen automatiskt.")
+        print("Tips: be R lägga in rutan manuellt i dashboardens inline-HTML i app.py.")
+        sys.exit(1)
+    span = m2.span(1)
+    html = txt[span[0]:span[1]]
+else:
+    # extrahera HTML-strängen inuti render_template_string(...)
+    span = m.span(1)
+    chunk = txt[span[0]:span[1]]
+    # hitta första triple-quoted string i chunk
+    m3 = re.search(r'((?:f)?\"\"\"[\s\S]*?\"\"\")', chunk)
+    if not m3:
+        print("Hittade render_template_string men inte triple-quoted HTML i den.")
+        sys.exit(1)
+    span = (span[0] + m3.start(1), span[0] + m3.end(1))
+    html = txt[span[0]:span[1]]
+
+# Lägg in efter <body> eller <main> om möjligt, annars före </body>
+def insert(html):
+    # behåll prefix f""" eller """
+    prefix = '"""'
+    is_f = False
+    if html.startswith('f"""'):
+        prefix = 'f"""'
+        is_f = True
+        inner = html[4:-3]
+    elif html.startswith('"""'):
+        inner = html[3:-3]
+    else:
+        # oväntat
+        inner = html
+
+    # sätt in blocket
+    for pat in [r"(<main[^>]*>\s*)", r"(<body[^>]*>\s*)"]:
+        mm = re.search(pat, inner, flags=re.IGNORECASE)
+        if mm:
+            ins = mm.end()
+            inner2 = inner[:ins] + "\n" + BLOCK + inner[ins:]
+            return (('f"""' if is_f else '"""') + inner2 + '"""')
+
+    mm = re.search(r"(</body\s*>)", inner, flags=re.IGNORECASE)
+    if mm:
+        ins = mm.start()
+        inner2 = inner[:ins] + "\n" + BLOCK + inner[ins:]
+        return (('f"""' if is_f else '"""') + inner2 + '"""')
+
+    # fallback: i början
+    inner2 = BLOCK + "\n" + inner
+    return (('f"""' if is_f else '"""') + inner2 + '"""')
+
+new_html = insert(html)
+new_txt = txt[:span[0]] + new_html + txt[span[1]:]
+path.write_text(new_txt, encoding="utf-8")
+
+print("KLART ✅ Länkar insatta i dashboardens inline-mall i app.py.")
+EOF
+
+python patch_app_py_dashboard_egenkontroll.py

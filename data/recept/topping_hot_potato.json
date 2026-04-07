@@ -1,0 +1,43 @@
+{
+  "type": "base",
+  "category": "topping",
+  "name": "Topping Hot Potato (batch)",
+  "yields": 25.75,
+  "unit": "kg",
+  "ingredients": [
+    {
+      "key": "potatis_kg",
+      "qty": 25.0,
+      "unit": "kg",
+      "notes": "Köp-vikt. 20% svinn. 20 kg skalad. 25% ugnförlust."
+    },
+    {
+      "key": "rodlok_kg",
+      "qty": 7.954545454545454,
+      "unit": "kg",
+      "notes": "Köp-vikt. 12% svinn. 7 kg skalad, rå."
+    },
+    {
+      "key": "gronkal_kg",
+      "qty": 4.285714285714286,
+      "unit": "kg",
+      "notes": "Köp-vikt. 30% svinn (repad). 3 kg repad, rå."
+    },
+    {
+      "key": "rapsolja_kg",
+      "qty": 0.3,
+      "unit": "kg"
+    },
+    {
+      "key": "salt_kg",
+      "qty": 0.3,
+      "unit": "kg"
+    },
+    {
+      "key": "timjan_kg",
+      "qty": 0.15,
+      "unit": "kg"
+    }
+  ],
+  "notes": "Process: ugnsbaka potatis 200°C ca 20 min med olja/salt/timjan, kyl. Blanda med rå rödlök + grönkål."
+}

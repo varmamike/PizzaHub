@@ -1,0 +1,51 @@
+{
+  "namn": "Pizza Beetroot & Leek",
+  "portioner": 1,
+  "ingredienser": [
+    {
+      "namn": "Pizzadeg",
+      "mängd": 250,
+      "enhet": "g",
+      "pris_per_enhet": 0.004
+    },
+    {
+      "namn": "Tomatsås",
+      "mängd": 90,
+      "enhet": "g",
+      "pris_per_enhet": 0.006
+    },
+    {
+      "namn": "Mozzarella",
+      "mängd": 50,
+      "enhet": "g",
+      "pris_per_enhet": 0.015
+    },
+    {
+      "namn": "Rödbetor",
+      "mängd": 50,
+      "enhet": "g",
+      "pris_per_enhet": 0.007
+    },
+    {
+      "namn": "Purjolök",
+      "mängd": 30,
+      "enhet": "g",
+      "pris_per_enhet": 0.01
+    },
+    {
+      "namn": "Getost",
+      "mängd": 20,
+      "enhet": "g",
+      "pris_per_enhet": 0.04
+    }
+  ],
+  "instruktioner": [
+    "Bred tomatsås på pizzabotten.",
+    "Fördela tunt skivad rödbeta och purjolök ovanpå.",
+    "Strö över mozzarella och getost.",
+    "Grädda vid 250°C i 7–9 minuter."
+  ],
+  "type": "pizza",
+  "category": "pizza",
+  "name": "Pizza Beetroot Leek"
+}

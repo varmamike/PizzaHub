@@ -1,0 +1,143 @@
+DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
+PRICES_PATH = os.path.join(DATA_DIR, "prices.csv")
+OVERHEAD_PATH = os.path.join(DATA_DIR, "overhead.json")
+
+
+def load_prices():
+    """
+    Returns dict:
+      { ingredient_key: {unit: str, price_per_unit: float, currency: str, updated_at: str} }
+    """
+    prices = {}
+    if not os.path.exists(PRICES_PATH):
+        return prices
+
+    with open(PRICES_PATH, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            key = (row.get("ingredient") or "").strip()
+            if not key:
+                continue
+            try:
+                ppu = float(row.get("price_per_unit", "0").replace(",", "."))
+            except Exception:
+                ppu = 0.0
+            prices[key] = {
+                "unit": (row.get("unit") or "").strip(),
+                "price_per_unit": ppu,
+                "currency": (row.get("currency") or "").strip() or "SEK",
+                "updated_at": (row.get("updated_at") or "").strip()
+            }
+    return prices
+
+
+def load_overhead():
+    if not os.path.exists(OVERHEAD_PATH):
+        return {
+            "currency": "SEK",
+            "period": "monthly",
+            "costs": {},
+            "allocation": {"mode": "per_pizza", "pizzas_per_month": 1}
+        }
+    with open(OVERHEAD_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def sum_overhead(overhead_obj):
+    costs = overhead_obj.get("costs", {}) or {}
+    total = 0.0
+    for _, v in costs.items():
+        try:
+            total += float(v)
+        except Exception:
+            pass
+    return total
+
+
+def overhead_per_pizza(overhead_obj):
+    alloc = overhead_obj.get("allocation", {}) or {}
+    mode = alloc.get("mode", "per_pizza")
+    if mode != "per_pizza":
+        # V1: vi stödjer bara per_pizza. (Vi kan lägga "per_timme" i V2.)
+        mode = "per_pizza"
+    ppm = alloc.get("pizzas_per_month", 1)
+    try:
+        ppm = float(ppm)
+    except Exception:
+        ppm = 1.0
+    if ppm <= 0:
+        ppm = 1.0
+    return sum_overhead(overhead_obj) / ppm
+
+
+def normalize_qty_to_price_unit(qty, qty_unit, price_unit):
+    """
+    Converts qty to same unit as price_unit when possible.
+    Supports:
+      g <-> kg
+      ml <-> l
+      st -> st (no conversion)
+    """
+    if not qty_unit or not price_unit or qty_unit == price_unit:
+        return qty
+
+    # mass
+    if qty_unit == "g" and price_unit == "kg":
+        return qty / 1000.0
+    if qty_unit == "kg" and price_unit == "g":
+        return qty * 1000.0
+
+    # volume
+    if qty_unit == "ml" and price_unit == "l":
+        return qty / 1000.0
+    if qty_unit == "l" and price_unit == "ml":
+        return qty * 1000.0
+
+    return qty  # fallback
+
+
+def compute_raw_cost(ingredients_list, prices):
+    """
+    ingredients_list expected items:
+      {"key": "...", "qty": 123, "unit": "g"}  (eller motsvarande)
+    Returns:
+      total_raw_cost, missing_prices(list), breakdown(list)
+    """
+    total = 0.0
+    missing = []
+    breakdown = []
+
+    for item in ingredients_list:
+        key = (item.get("key") or item.get("ingredient") or "").strip()
+        if not key:
+            continue
+
+        try:
+            qty = float(item.get("qty", 0))
+        except Exception:
+            qty = 0.0
+        qty_unit = (item.get("unit") or "").strip()
+
+        price_row = prices.get(key)
+        if not price_row or price_row.get("price_per_unit", 0) <= 0:
+            missing.append(key)
+            breakdown.append({
+                "key": key, "qty": qty, "unit": qty_unit,
+                "price_unit": None, "price_per_unit": None,
+                "cost": None
+            })
+            continue
+
+        price_unit = price_row.get("unit") or ""
+        qty_norm = normalize_qty_to_price_unit(qty, qty_unit, price_unit)
+        cost = qty_norm * float(price_row["price_per_unit"])
+        total += cost
+
+        breakdown.append({
+            "key": key, "qty": qty, "unit": qty_unit,
+            "price_unit": price_unit,
+            "price_per_unit": price_row["price_per_unit"],
+            "cost": cost
+        })
+
+    return total, sorted(list(set(missing))), breakdown

@@ -1,0 +1,39 @@
+{
+  "type": "pizza",
+  "category": "pizza",
+  "name": "Pizza Beetroot & Leek",
+  "yields": 1,
+  "ingredients": [
+    {
+      "key": "pizzadeg_270g",
+      "qty": 1,
+      "unit": "st"
+    },
+    {
+      "key": "pizzasas_kg",
+      "qty": 50,
+      "unit": "g"
+    },
+    {
+      "key": "humlanost_kg",
+      "qty": 44,
+      "unit": "g"
+    },
+    {
+      "key": "getost_kg",
+      "qty": 38,
+      "unit": "g"
+    },
+    {
+      "key": "topping_beetroot_leek",
+      "qty": 82,
+      "unit": "g"
+    },
+    {
+      "key": "spenatpesto_kg",
+      "qty": 25,
+      "unit": "g"
+    }
+  ],
+  "notes": "82 g topping + 25 g spenatpesto per pizza."
+}

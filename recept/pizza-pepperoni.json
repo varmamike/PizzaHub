@@ -1,0 +1,42 @@
+{
+  "namn": "Pizza Pepperoni",
+  "ingredienser": [
+    {
+      "namn": "pizzadeg",
+      "mängd": "1",
+      "enhet": "st"
+    },
+    {
+      "namn": "tomatsås",
+      "mängd": "150",
+      "enhet": "ml"
+    },
+    {
+      "namn": "mozzarella",
+      "mängd": "200",
+      "enhet": "g"
+    },
+    {
+      "namn": "pepperoni",
+      "mängd": "100",
+      "enhet": "g"
+    },
+    {
+      "namn": "oregano",
+      "mängd": "1",
+      "enhet": "tsk"
+    }
+  ],
+  "instruktioner": [
+    "Förvärm ugnen till 250°C",
+    "Kavla ut pizzadegen på en mjölad yta",
+    "Bred ut tomatsåsen jämnt över degen",
+    "Fördela mozzarellan över pizzan",
+    "Lägg pepperoni-skivorna över osten",
+    "Strö oregano över pizzan",
+    "Grädda i 10-12 minuter tills kanterna är gyllene och pepperoni är krispig"
+  ],
+  "type": "pizza",
+  "category": "pizza",
+  "name": "Pizza Pepperoni"
+}

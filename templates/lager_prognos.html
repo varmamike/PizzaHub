@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <title>Lagerprognos</title>
+    <style>
+        body { font-family: sans-serif; background-color: #f4f4f4; padding: 2rem; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { padding: 1rem; border-bottom: 1px solid #ccc; text-align: left; }
+        .green { color: green; }
+        .yellow { color: goldenrod; }
+        .red { color: red; }
+    </style>
+</head>
+<body>
+    <h1>📦 Lagerprognos och behovsanalys</h1>
+    <table>
+        <tr>
+            <th>Pizza</th>
+            <th>Antal i lager</th>
+            <th>Status</th>
+        </tr>
+        {% for pizza, info in analys.items() %}
+        <tr>
+            <td>{{ pizza }}</td>
+            <td>{{ info.antal }}</td>
+            <td class="{% if '🟢' in info.status %}green{% elif '🟡' in info.status %}yellow{% else %}red{% endif %}">
+                {{ info.status }}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    <br>
+    <a href="/" style="text-decoration:none;">⬅️ Tillbaka till dashboard</a>
+</body>
+</html>

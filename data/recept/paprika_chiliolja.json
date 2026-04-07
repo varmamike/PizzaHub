@@ -1,0 +1,18 @@
+{
+  "name": "Paprika Chiliolja",
+  "type": "topping",
+  "category": "topping",
+  "yield_kg": 7.3,
+  "ingredients": [
+    { "key": "rapsolja_kg", "qty": 5.0, "unit": "kg" },
+    { "key": "paprika_farsk_kg", "qty": 1.6, "unit": "kg" },
+    { "key": "torkad_chili_kg", "qty": 0.25, "unit": "kg" },
+    { "key": "vitlok_kg", "qty": 0.35, "unit": "kg" },
+    { "key": "salt_kg", "qty": 0.10, "unit": "kg" }
+  ],
+  "notes": [
+    "Intern komponent: ska INTE säljas som egen produkt.",
+    "Användning: 20 g per Pizza Hot Potato.",
+    "Mål: helt slätmixad för flaskpip."
+  ]
+}

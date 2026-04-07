@@ -1,0 +1,123 @@
+cat > personalliggare_clock.py <<'EOF'
+from __future__ import annotations
+from flask import Blueprint, request, redirect
+from datetime import datetime
+import json
+import os
+
+LOG_PATH = os.path.join("data", "personalliggare.jsonl")
+
+personalliggare_clock_bp = Blueprint("personalliggare_clock", __name__)
+
+def _ensure_data_dir():
+    os.makedirs("data", exist_ok=True)
+
+def _now_iso():
+    return datetime.now().isoformat(timespec="seconds")
+
+def _append_event(event: dict):
+    _ensure_data_dir()
+    with open(LOG_PATH, "a", encoding="utf-8") as f:
+        f.write(json.dumps(event, ensure_ascii=False) + "\n")
+
+def _html_page(msg: str = ""):
+    def esc(s):
+        return (s or "").replace("&","&amp;").replace("<","&lt;").replace(">","&gt;").replace('"',"&quot;")
+
+    # Enkel iPad-vy: stora knappar, tydliga fält
+    return f"""<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Personalliggare – IN/UT</title>
+  <style>
+    body{{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;margin:16px;}}
+    h1{{margin:0 0 10px 0;}}
+    .box{{border:1px solid #ddd;border-radius:12px;padding:14px;margin:12px 0;}}
+    label{{display:block;margin:10px 0 6px;font-weight:600;}}
+    input,select{{width:100%;padding:12px;font-size:16px;border:1px solid #ccc;border-radius:10px;}}
+    .row{{display:grid;grid-template-columns:1fr;gap:10px;}}
+    .btn{{width:100%;padding:16px;border-radius:12px;border:0;font-size:18px;font-weight:700;}}
+    .in{{background:#1f7a4a;color:#fff;}}
+    .ut{{background:#b00020;color:#fff;}}
+    .muted{{color:#666;font-size:14px;}}
+    .ok{{color:#1f7a4a;font-weight:700;}}
+    .warn{{color:#b00020;font-weight:700;}}
+    a{{color:#000;text-decoration:none;}}
+    .linkbtn{{display:inline-block;padding:10px 12px;border:1px solid #ccc;border-radius:10px;margin-top:10px;background:#fff;}}
+  </style>
+</head>
+<body>
+  <h1>Personalliggare (Kök/iPad)</h1>
+  <div class="muted">Stämpla <b>IN</b> när du börjar och <b>UT</b> när du slutar. Personnummer + signering krävs.</div>
+
+  <div class="box">
+    <div class="{('ok' if msg.startswith('OK:') else 'warn') if msg else 'muted'}">{esc(msg)}</div>
+
+    <form method="post" action="/kitchen/liggare/stamp">
+      <label>Namn</label>
+      <input name="name" required placeholder="Förnamn Efternamn">
+
+      <label>Personnummer</label>
+      <input name="pnr" required placeholder="ÅÅÅÅMMDD-XXXX">
+
+      <label>Signering (skriv ditt namn igen)</label>
+      <input name="signature" required placeholder="Signatur">
+
+      <label>Pass (valfritt – men bra för analys)</label>
+      <select name="pass_label">
+        <option value="">(ingen)</option>
+        <option value="Arbetspass">Arbetspass</option>
+        <option value="Morgon">Morgon</option>
+        <option value="Förmiddag">Förmiddag</option>
+        <option value="Eftermiddag">Eftermiddag</option>
+        <option value="Kväll">Kväll</option>
+      </select>
+
+      <div style="margin-top:12px" class="row">
+        <button class="btn in" name="action" value="IN" type="submit">✅ STÄMPLA IN</button>
+        <button class="btn ut" name="action" value="UT" type="submit">⛔ STÄMPLA UT</button>
+      </div>
+    </form>
+
+    <div style="margin-top:10px">
+      <a class="linkbtn" href="/kitchen">⬅️ Tillbaka till Kök/iPad</a>
+      <a class="linkbtn" href="/ledning/personalliggare">📊 Ledning: rapport</a>
+    </div>
+  </div>
+</body>
+</html>"""
+
+@personalliggare_clock_bp.route("/kitchen/liggare", methods=["GET"])
+def kitchen_liggare():
+    msg = request.args.get("msg", "")
+    return _html_page(msg=msg)
+
+@personalliggare_clock_bp.route("/kitchen/liggare/stamp", methods=["POST"])
+def kitchen_liggare_stamp():
+    name = (request.form.get("name") or "").strip()
+    pnr = (request.form.get("pnr") or "").strip()
+    signature = (request.form.get("signature") or "").strip()
+    action = (request.form.get("action") or "").strip().upper()
+    pass_label = (request.form.get("pass_label") or "").strip()
+
+    if action not in ("IN", "UT"):
+        return redirect("/kitchen/liggare?msg=" + "Fel: okänd action")
+
+    if not name or not pnr or not signature:
+        return redirect("/kitchen/liggare?msg=" + "Fel: namn, personnummer och signering krävs")
+
+    event = {
+        "ts_iso": _now_iso(),
+        "action": action,
+        "name": name,
+        "pnr": pnr,
+        "signature": signature,
+        "pass_label": pass_label,
+        "source": "kitchen_ipad",
+    }
+    _append_event(event)
+
+    return redirect("/kitchen/liggare?msg=" + f"OK: {action} registrerad {event['ts_iso']}")
+EOF

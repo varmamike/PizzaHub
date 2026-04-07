@@ -1,0 +1,42 @@
+{
+  "name": "Carrot & Onion",
+  "type": "pizza",
+  "category": "pizza",
+  "ingredients": [
+    {
+      "name": "Pizzadeg 270g",
+      "amount": 1,
+      "unit": "st"
+    },
+    {
+      "name": "Tomatsås bas",
+      "amount": 80,
+      "unit": "g"
+    },
+    {
+      "name": "Mozzarella",
+      "amount": 120,
+      "unit": "g"
+    },
+    {
+      "name": "Morot (strimlad)",
+      "amount": 120,
+      "unit": "g"
+    },
+    {
+      "name": "Gullök (skivad)",
+      "amount": 60,
+      "unit": "g"
+    },
+    {
+      "name": "Olivolja",
+      "amount": 10,
+      "unit": "g"
+    },
+    {
+      "name": "Salt",
+      "amount": 2,
+      "unit": "g"
+    }
+  ]
+}

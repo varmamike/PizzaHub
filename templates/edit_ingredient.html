@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Redigera ingrediens - Varma PizzaHub{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i data-feather="edit" class="me-2"></i>
+                    Redigera ingrediens
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Ingrediensnamn *</label>
+                        <input type="text" class="form-control" id="name" name="name" 
+                               value="{{ ingredient.name }}" required 
+                               placeholder="t.ex. Mozzarella, Tomatsås, Salami">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="unit" class="form-label">Enhet *</label>
+                        <select class="form-select" id="unit" name="unit" required>
+                            <option value="">Välj enhet</option>
+                            <option value="kg" {% if ingredient.unit == 'kg' %}selected{% endif %}>Kilogram (kg)</option>
+                            <option value="g" {% if ingredient.unit == 'g' %}selected{% endif %}>Gram (g)</option>
+                            <option value="l" {% if ingredient.unit == 'l' %}selected{% endif %}>Liter (l)</option>
+                            <option value="ml" {% if ingredient.unit == 'ml' %}selected{% endif %}>Milliliter (ml)</option>
+                            <option value="st" {% if ingredient.unit == 'st' %}selected{% endif %}>Styck (st)</option>
+                            <option value="paket" {% if ingredient.unit == 'paket' %}selected{% endif %}>Paket</option>
+                            <option value="burk" {% if ingredient.unit == 'burk' %}selected{% endif %}>Burk</option>
+                            <option value="flaska" {% if ingredient.unit == 'flaska' %}selected{% endif %}>Flaska</option>
+                        </select>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="stock" class="form-label">Aktuellt lagerantal *</label>
+                                <input type="number" class="form-control" id="stock" name="stock" 
+                                       min="0" value="{{ ingredient.stock }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="min_stock" class="form-label">Minsta lagerantal *</label>
+                                <input type="number" class="form-control" id="min_stock" name="min_stock" 
+                                       min="0" value="{{ ingredient.min_stock }}" required>
+                                <small class="form-text text-muted">Varning visas när lagret går under denna nivå</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                            <i data-feather="arrow-left" class="me-2"></i>
+                            Avbryt
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i data-feather="save" class="me-2"></i>
+                            Spara ändringar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Ingredient Info -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i data-feather="info" class="me-2"></i>
+                    Ingrediensinformation
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <small class="text-muted">Skapad:</small><br>
+                        <span>{{ ingredient.created_at[:10] if ingredient.created_at else 'Okänd' }}</span>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted">Senast uppdaterad:</small><br>
+                        <span>{{ ingredient.updated_at[:10] if ingredient.updated_at else 'Okänd' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
